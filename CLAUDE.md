@@ -446,14 +446,14 @@ After completing a section, check it off and commit.
 
 ### Phase 2: Game Engine (Services)
 
-- [ ] **2.1 Games::FogService - Visibility**
+- [x] **2.1 Games::FogService - Visibility**
   - Calculate visible tiles: Manhattan distance <= 3 (or 4 with Amulet of Sight) from hero
   - Walls block line of sight (ray casting from hero to each candidate tile)
   - Closed doors also block LOS
   - Update tile visibility: hidden -> visible (first time), visible -> explored (out of range), explored -> visible (back in range)
   - File: `app/services/games/fog_service.rb`
 
-- [ ] **2.2 Games::MoveService - Movement**
+- [x] **2.2 Games::MoveService - Movement**
   - Move hero in direction (north/south/east/west)
   - Block movement into walls and closed doors
   - Moving onto a monster tile sets `hero.in_combat = true`, saves `previous_x/y`
@@ -461,33 +461,33 @@ After completing a section, check it off and commit.
   - Call FogService after each move
   - File: `app/services/games/move_service.rb`
 
-- [ ] **2.3 Games::CombatService - Combat**
+- [x] **2.3 Games::CombatService - Combat**
   - `attack`: hero deals `hero_atk + equipment_bonus - monster_defense` (min 1), monster counterattacks if alive
   - `flee`: 50% chance, fail = monster attacks, success = hero returns to previous tile
   - On monster death: grant XP, check level up (every 50 XP: max_hp+20, hp=max, atk+2, defense+1), roll drops
   - Set `hero.in_combat = false` after kill or successful flee
   - File: `app/services/games/combat_service.rb`
 
-- [ ] **2.4 Games::ItemService - Items**
+- [x] **2.4 Games::ItemService - Items**
   - `pick_up(item_name)`: pick up item from hero's tile, add to inventory (max 6 non-equipped items)
   - `equip(item_name)`: equip weapon/armor/accessory, swap previous to inventory. Only outside combat.
   - `use_item(item_name)`: consume item (heal, buff). In combat: monster still counterattacks after.
   - Strength Elixir: ATK +3 for 5 turns (track with a counter on hero or game)
   - File: `app/services/games/item_service.rb`
 
-- [ ] **2.5 Games::DoorService - Doors**
+- [x] **2.5 Games::DoorService - Doors**
   - `open_door(direction)`: check if door tile exists in that direction, check hero has required key_item in inventory
   - Consume key item, set `door_open = true` on tile
   - Fail message if no door or wrong/missing key
   - File: `app/services/games/door_service.rb`
 
-- [ ] **2.6 Games::ShrineService - Shrines**
+- [x] **2.6 Games::ShrineService - Shrines**
   - `use_shrine`: hero must be on shrine tile, `game.shrine_cooldown` must be 0
   - Restore hero HP to max, set `game.shrine_cooldown = 20`
   - Return appropriate message (success, not on shrine, on cooldown with turns remaining)
   - File: `app/services/games/shrine_service.rb`
 
-- [ ] **2.7 Games::StateQuery - Information**
+- [x] **2.7 Games::StateQuery - Information**
   - `look_around(game)`: narrative text of visible tiles, nearby monsters, items, doors, shrines
   - `check_stats(game)`: hero stats, equipment, inventory, position, level, XP
   - `check_map(game)`: ASCII mini-map of explored/visible tiles, hero = @, hidden = ?, walls = #, etc.
