@@ -310,17 +310,19 @@ GameLog
   - created_at: datetime
 ```
 
-### Service Objects (app/services/game/)
+### Service Objects (app/services/games/)
+
+Note: Services use `Games::` namespace (plural) to avoid conflict with the `Game` model class.
 
 ```
-Game::Setup          - creates game with hand-designed map, monsters, items
-Game::MoveService    - handles movement, fog update, combat trigger
-Game::CombatService  - resolves combat rounds, XP, leveling, drops
-Game::ItemService    - pick_up, equip, use_item
-Game::DoorService    - open doors, check keys
-Game::ShrineService  - healing, cooldown tracking
-Game::FogService     - recalculates visibility after each move (Manhattan distance + LOS)
-Game::StateQuery     - generates narrative text for AI (look_around, check_stats, check_map, game_log)
+Games::Setup          - creates game with hand-designed map, monsters, items
+Games::MoveService    - handles movement, fog update, combat trigger
+Games::CombatService  - resolves combat rounds, XP, leveling, drops
+Games::ItemService    - pick_up, equip, use_item
+Games::DoorService    - open doors, check keys
+Games::ShrineService  - healing, cooldown tracking
+Games::FogService     - recalculates visibility after each move (Manhattan distance + LOS)
+Games::StateQuery     - generates narrative text for AI (look_around, check_stats, check_map, game_log)
 ```
 
 ### MCP Server
@@ -385,73 +387,73 @@ After completing a section, check it off and commit.
 
 ### Phase 1: Data Layer
 
-- [ ] **1.1 Models + Migrations**
+- [x] **1.1 Models + Migrations**
   - Create migrations for: Game, Hero, Tile, Monster, Item, GameLog
   - Create model classes with enums, associations, validations
   - See "Models (ActiveRecord + SQLite)" section above for all fields
   - Run `rails db:migrate` and verify schema
   - Files: `db/migrate/`, `app/models/game.rb`, `hero.rb`, `tile.rb`, `monster.rb`, `item.rb`, `game_log.rb`
 
-- [ ] **1.2 Game::Setup - Map Builder**
+- [x] **1.2 Game::Setup - Map Builder**
   - Service that creates a new game with the hand-designed 16x16 map
   - Place all 256 tiles (walls, floors, doors, entrance, exit, shrines)
   - Place all monsters (13 total across 5 zones, see Monsters table)
   - Place all items on floor (weapons, potions, keys, see Items tables)
   - Create hero at entrance position with base stats
   - The map layout must match the Zone Layout diagram and zone descriptions
-  - File: `app/services/game/setup.rb`
-  - Verify: `Game::Setup.call` in Rails console creates a complete game
+  - File: `app/services/games/setup.rb`
+  - Verify: `Games::Setup.call` in Rails console creates a complete game
 
 ### Phase 2: Game Engine (Services)
 
-- [ ] **2.1 Game::FogService - Visibility**
+- [ ] **2.1 Games::FogService - Visibility**
   - Calculate visible tiles: Manhattan distance <= 3 (or 4 with Amulet of Sight) from hero
   - Walls block line of sight (ray casting from hero to each candidate tile)
   - Closed doors also block LOS
   - Update tile visibility: hidden -> visible (first time), visible -> explored (out of range), explored -> visible (back in range)
-  - File: `app/services/game/fog_service.rb`
+  - File: `app/services/games/fog_service.rb`
 
-- [ ] **2.2 Game::MoveService - Movement**
+- [ ] **2.2 Games::MoveService - Movement**
   - Move hero in direction (north/south/east/west)
   - Block movement into walls and closed doors
   - Moving onto a monster tile sets `hero.in_combat = true`, saves `previous_x/y`
   - Increment `game.turn_count`, decrement `game.shrine_cooldown` if > 0
   - Call FogService after each move
-  - File: `app/services/game/move_service.rb`
+  - File: `app/services/games/move_service.rb`
 
-- [ ] **2.3 Game::CombatService - Combat**
+- [ ] **2.3 Games::CombatService - Combat**
   - `attack`: hero deals `hero_atk + equipment_bonus - monster_defense` (min 1), monster counterattacks if alive
   - `flee`: 50% chance, fail = monster attacks, success = hero returns to previous tile
   - On monster death: grant XP, check level up (every 50 XP: max_hp+20, hp=max, atk+2, defense+1), roll drops
   - Set `hero.in_combat = false` after kill or successful flee
-  - File: `app/services/game/combat_service.rb`
+  - File: `app/services/games/combat_service.rb`
 
-- [ ] **2.4 Game::ItemService - Items**
+- [ ] **2.4 Games::ItemService - Items**
   - `pick_up(item_name)`: pick up item from hero's tile, add to inventory (max 6 non-equipped items)
   - `equip(item_name)`: equip weapon/armor/accessory, swap previous to inventory. Only outside combat.
   - `use_item(item_name)`: consume item (heal, buff). In combat: monster still counterattacks after.
   - Strength Elixir: ATK +3 for 5 turns (track with a counter on hero or game)
-  - File: `app/services/game/item_service.rb`
+  - File: `app/services/games/item_service.rb`
 
-- [ ] **2.5 Game::DoorService - Doors**
+- [ ] **2.5 Games::DoorService - Doors**
   - `open_door(direction)`: check if door tile exists in that direction, check hero has required key_item in inventory
   - Consume key item, set `door_open = true` on tile
   - Fail message if no door or wrong/missing key
-  - File: `app/services/game/door_service.rb`
+  - File: `app/services/games/door_service.rb`
 
-- [ ] **2.6 Game::ShrineService - Shrines**
+- [ ] **2.6 Games::ShrineService - Shrines**
   - `use_shrine`: hero must be on shrine tile, `game.shrine_cooldown` must be 0
   - Restore hero HP to max, set `game.shrine_cooldown = 20`
   - Return appropriate message (success, not on shrine, on cooldown with turns remaining)
-  - File: `app/services/game/shrine_service.rb`
+  - File: `app/services/games/shrine_service.rb`
 
-- [ ] **2.7 Game::StateQuery - Information**
+- [ ] **2.7 Games::StateQuery - Information**
   - `look_around(game)`: narrative text of visible tiles, nearby monsters, items, doors, shrines
   - `check_stats(game)`: hero stats, equipment, inventory, position, level, XP
   - `check_map(game)`: ASCII mini-map of explored/visible tiles, hero = @, hidden = ?, walls = #, etc.
   - `get_game_log(game, last_n)`: last N GameLog entries formatted as text
   - All responses are narrative-style text (not JSON)
-  - File: `app/services/game/state_query.rb`
+  - File: `app/services/games/state_query.rb`
 
 ### Phase 3: MCP Server (Tools)
 
@@ -471,7 +473,7 @@ After completing a section, check it off and commit.
 - [ ] **4.1 GameController + Routes**
   - `GamesController` with actions: `show` (main game view), `create` (start new game), `destroy` (reset)
   - Root route points to game show page
-  - `create` calls `Game::Setup.call` then redirects to show
+  - `create` calls `Games::Setup.call` then redirects to show
   - File: `app/controllers/games_controller.rb`, `config/routes.rb`
 
 - [ ] **4.2 SVG Board Rendering**
@@ -495,7 +497,7 @@ After completing a section, check it off and commit.
   - Agent script/job that: connects MCP client to local MCP server, sends system prompt to OpenAI, loops tool calls until game ends
   - System prompt as defined in the "System Prompt for AI" section
   - Can be triggered from GameController after game setup, or run as a rake task
-  - Files: `app/services/game/agent.rb` or `lib/tasks/agent.rake`, Gemfile
+  - Files: `app/services/games/agent.rb` or `lib/tasks/agent.rake`, Gemfile
 
 ### Phase 6: Polish
 
