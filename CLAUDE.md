@@ -23,6 +23,11 @@ The project author is an experienced Rails developer and CTO. Write clean, idiom
 - Never use em-dashes in any text, comments, or UI copy
 - Use simple dashes or rewrite sentences instead
 
+## Testing
+
+- All custom code must be tested using Minitest (Rails default)
+- Tests live in `test/` following standard Rails conventions
+
 ---
 
 ## Game Domain Specification
@@ -51,14 +56,14 @@ Base stats at Level 1:
 |------|-------|
 | HP / Max HP | 100 / 100 |
 | ATK | 10 |
-| DEF | 5 |
+| Defense | 5 |
 | Level | 1 |
 | XP | 0 |
 
 Equipment slots: `weapon`, `armor`, `accessory`
 Inventory: max 6 slots (keys, potions, scrolls)
 
-Leveling: every 50 XP = level up. Per level: Max HP +20, HP restored to max, ATK +2, DEF +1.
+Leveling: every 50 XP = level up. Per level: Max HP +20, HP restored to max, ATK +2, Defense +1.
 
 ### Items
 
@@ -78,8 +83,8 @@ Leveling: every 50 XP = level up. Per level: Max HP +20, HP restored to max, ATK
 | Rusty Sword | weapon | ATK +3 | Zone 1, on floor |
 | Steel Blade | weapon | ATK +8 | Zone 2, behind Crystal Door |
 | Flame Sword | weapon | ATK +12 | Side area (optional) |
-| Leather Armor | armor | DEF +3 | Zone 1, Skeleton drop (50%) |
-| Chain Mail | armor | DEF +7 | Zone 3, on floor |
+| Leather Armor | armor | Defense +3 | Zone 1, Skeleton drop (50%) |
+| Chain Mail | armor | Defense +7 | Zone 3, on floor |
 | Amulet of Sight | accessory | Vision radius +1 (to 4) | Zone 2, hidden corner |
 | Ring of Strength | accessory | ATK +5 | Side area (optional) |
 
@@ -95,8 +100,8 @@ Leveling: every 50 XP = level up. Per level: Max HP +20, HP restored to max, ATK
 
 Stationary (don't move). Each is a unique instance. Dead = removed permanently.
 
-| Monster | HP | ATK | DEF | XP | Drop | Zone | Count |
-|---------|----|-----|-----|----|------|------|-------|
+| Monster | HP | ATK | Defense | XP | Drop | Zone | Count |
+|---------|----|-----|--------|----|------|------|-------|
 | Rat | 15 | 4 | 1 | 10 | - | 1 | 3 |
 | Skeleton | 30 | 8 | 3 | 25 | Leather Armor (50%) | 1 | 2 |
 | Goblin | 25 | 10 | 4 | 30 | Health Potion (40%) | 2 | 3 |
@@ -107,7 +112,7 @@ Stationary (don't move). Each is a unique instance. Dead = removed permanently.
 
 ### Combat System
 
-Damage formula: `damage = attacker_ATK + equipment_bonus - defender_DEF` (minimum 1)
+Damage formula: `damage = attacker_ATK + equipment_bonus - defender_defense` (minimum 1)
 
 Turn flow when AI calls `attack`:
 1. Hero attacks monster (damage formula)
@@ -193,30 +198,30 @@ Critical path + Fire Elemental (Fire Scroll) -> Fire Seal -> Side area (Flame Sw
 
 ## Combat Balance (verified math)
 
-### Zone 1: Hero (ATK 13, DEF 5) with Rusty Sword
+### Zone 1: Hero (ATK 13, Defense 5) with Rusty Sword
 
-- vs Rat (HP 15, ATK 4, DEF 1): 12 dmg/hit, 2 hits to kill. Takes 1 HP total.
-- vs Skeleton (HP 30, ATK 8, DEF 3): 10 dmg/hit, 3 hits to kill. Takes 6 HP total.
-- Zone total: ~11 HP lost, 80 XP -> Level 2 (HP 120, ATK 12, DEF 6)
+- vs Rat (HP 15, ATK 4, Defense 1): 12 dmg/hit, 2 hits to kill. Takes 1 HP total.
+- vs Skeleton (HP 30, ATK 8, Defense 3): 10 dmg/hit, 3 hits to kill. Takes 6 HP total.
+- Zone total: ~11 HP lost, 80 XP -> Level 2 (HP 120, ATK 12, Defense 6)
 
-### Zone 2: Hero Lv2 (ATK 15, DEF 9) with Rusty Sword + Leather Armor
+### Zone 2: Hero Lv2 (ATK 15, Defense 9) with Rusty Sword + Leather Armor
 
-- vs Goblin (HP 25, ATK 10, DEF 4): 11 dmg/hit, 3 hits to kill. Takes 2 HP total.
-- Zone total: ~6 HP lost, +90 XP = 170 -> Level 3 (HP 140, ATK 14, DEF 7). Gets Steel Blade.
+- vs Goblin (HP 25, ATK 10, Defense 4): 11 dmg/hit, 3 hits to kill. Takes 2 HP total.
+- Zone total: ~6 HP lost, +90 XP = 170 -> Level 3 (HP 140, ATK 14, Defense 7). Gets Steel Blade.
 
-### Zone 3: Hero Lv3 (ATK 22, DEF 14) with Steel Blade + Chain Mail
+### Zone 3: Hero Lv3 (ATK 22, Defense 14) with Steel Blade + Chain Mail
 
-- vs Dark Knight (HP 50, ATK 15, DEF 8): 14 dmg/hit, 4 hits. Takes 3 HP.
-- vs Fire Elemental (HP 40, ATK 18, DEF 5): 17 dmg/hit, 3 hits. Takes 8 HP.
-- vs Shadow Wraith (HP 45, ATK 14, DEF 10): 12 dmg/hit, 4 hits. Takes 3 HP.
-- Zone total: ~29 HP lost, +225 XP = 395 -> Level 5 (HP 180, ATK 18, DEF 9)
+- vs Dark Knight (HP 50, ATK 15, Defense 8): 14 dmg/hit, 4 hits. Takes 3 HP.
+- vs Fire Elemental (HP 40, ATK 18, Defense 5): 17 dmg/hit, 3 hits. Takes 8 HP.
+- vs Shadow Wraith (HP 45, ATK 14, Defense 10): 12 dmg/hit, 4 hits. Takes 3 HP.
+- Zone total: ~29 HP lost, +225 XP = 395 -> Level 5 (HP 180, ATK 18, Defense 9)
 
-### Boss: Hero Lv5 (ATK 26, DEF 16) with Steel Blade + Chain Mail
+### Boss: Hero Lv5 (ATK 26, Defense 16) with Steel Blade + Chain Mail
 
-- vs Dragon (HP 120, ATK 25, DEF 12): 14 dmg/hit, 9 hits. Takes 72 HP.
+- vs Dragon (HP 120, ATK 25, Defense 12): 14 dmg/hit, 9 hits. Takes 72 HP.
 - Hero has 180 HP. Wins with 108 HP to spare.
 
-### Boss (optimal): Hero Lv5 (ATK 35, DEF 16) with Flame Sword + Chain Mail + Ring
+### Boss (optimal): Hero Lv5 (ATK 35, Defense 16) with Flame Sword + Chain Mail + Ring
 
 - vs Dragon: 23 dmg/hit, 6 hits. Takes 45 HP. Dominant victory.
 
@@ -266,7 +271,7 @@ Game
   has_many :game_logs
 
 Hero
-  - game_id, x, y, hp, max_hp, base_atk, base_def
+  - game_id, x, y, hp, max_hp, base_atk, base_defense
   - level, xp
   - weapon_id, armor_id, accessory_id (references Item)
   - in_combat: boolean
@@ -282,7 +287,7 @@ Tile
 Monster
   - game_id, x, y
   - monster_type: string
-  - hp, max_hp, atk, def: integer
+  - hp, max_hp, atk, defense: integer
   - xp_reward: integer
   - drop_item: string (nullable)
   - drop_chance: float
@@ -292,7 +297,7 @@ Item
   - game_id
   - name: string
   - item_type: enum (weapon, armor, accessory, consumable, key_item)
-  - effect_type: string (e.g., "atk_bonus", "def_bonus", "heal", "vision_bonus")
+  - effect_type: string (e.g., "atk_bonus", "defense_bonus", "heal", "vision_bonus")
   - effect_value: integer
   - x, y: integer (nullable, nil = in inventory or equipped)
   - picked_up: boolean (default false)
@@ -351,7 +356,7 @@ You are a brave hero trapped in a dark dungeon. To escape, you must:
 
 COMBAT RULES:
 - Walk into a monster to start combat. Then use 'attack' repeatedly.
-- Damage = your ATK - enemy DEF (minimum 1). Enemy hits back each round.
+- Damage = your ATK - enemy Defense (minimum 1). Enemy hits back each round.
 - You can 'flee' (50% chance) or 'use_item' (e.g., Health Potion) during combat.
 - Equipping gear is only possible outside of combat.
 
@@ -415,9 +420,9 @@ After completing a section, check it off and commit.
   - File: `app/services/game/move_service.rb`
 
 - [ ] **2.3 Game::CombatService - Combat**
-  - `attack`: hero deals `hero_atk + equipment_bonus - monster_def` (min 1), monster counterattacks if alive
+  - `attack`: hero deals `hero_atk + equipment_bonus - monster_defense` (min 1), monster counterattacks if alive
   - `flee`: 50% chance, fail = monster attacks, success = hero returns to previous tile
-  - On monster death: grant XP, check level up (every 50 XP: max_hp+20, hp=max, atk+2, def+1), roll drops
+  - On monster death: grant XP, check level up (every 50 XP: max_hp+20, hp=max, atk+2, defense+1), roll drops
   - Set `hero.in_combat = false` after kill or successful flee
   - File: `app/services/game/combat_service.rb`
 
