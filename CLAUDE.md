@@ -18,6 +18,13 @@ The project author is an experienced Rails developer and CTO. Write clean, idiom
 - Frontend: Rails views + Turbo Streams + inline SVG
 - Real-time: Turbo Streams via ActionCable
 
+## MCP
+
+Whenever you research how MCP works in this project, start by reviewing https://github.com/pstrzalk/mcp-on-rails and how it works. It is a rails template applied to this application. This application uses no-OAuth version.
+Template is built on top of https://github.com/modelcontextprotocol/ruby-sdk (`mcp` gem).
+
+If you need to look into this mcp gem, clone it to local tmp/ folder and review.
+
 ## Writing Style
 
 - Never use em-dashes in any text, comments, or UI copy
@@ -497,7 +504,7 @@ After completing a section, check it off and commit.
 
 ### Phase 3: MCP Server (Tools)
 
-- [ ] **3.1 MCP Tools - All 12**
+- [x] **3.1 MCP Tools - All 12**
   - Each tool is a class in `app/tools/` inheriting from `MCP::Tool`
   - Tools delegate to service objects, return narrative text
   - Tools need to find the current game (latest `in_progress` game)
