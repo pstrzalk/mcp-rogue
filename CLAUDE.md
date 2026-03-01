@@ -373,23 +373,156 @@ Be methodical. Explore every room. Don't leave loot behind. Good luck, hero.
 
 ---
 
-## Implementation Order
+## Implementation Plan
 
-1. Models + migrations
-2. Game::Setup (hand-designed map with all entities)
-3. Game::FogService (visibility calculation)
-4. Game::MoveService (movement + fog update)
-5. Game::CombatService (attack, flee, damage, XP, leveling, drops)
-6. Game::ItemService (pick_up, equip, use_item)
-7. Game::DoorService (open_door)
-8. Game::ShrineService (use_shrine, cooldown)
-9. Game::StateQuery (look_around, check_stats, check_map, game_log)
-10. MCP Server (SSE endpoint, 12 tools)
-11. SVG board rendering (static first, then with fog)
-12. Turbo Streams (live updates)
-13. AI Agent loop (OpenAI + ruby-mcp-client)
-14. GameController (start, reset, observe)
-15. Polish: animations, visual effects, panel layout
+Each section is a self-contained unit of work. Start the next unchecked section.
+After completing a section, check it off and commit.
+
+### Phase 1: Data Layer
+
+- [ ] **1.1 Models + Migrations**
+  - Create migrations for: Game, Hero, Tile, Monster, Item, GameLog
+  - Create model classes with enums, associations, validations
+  - See "Models (ActiveRecord + SQLite)" section above for all fields
+  - Run `rails db:migrate` and verify schema
+  - Files: `db/migrate/`, `app/models/game.rb`, `hero.rb`, `tile.rb`, `monster.rb`, `item.rb`, `game_log.rb`
+
+- [ ] **1.2 Game::Setup - Map Builder**
+  - Service that creates a new game with the hand-designed 16x16 map
+  - Place all 256 tiles (walls, floors, doors, entrance, exit, shrines)
+  - Place all monsters (13 total across 5 zones, see Monsters table)
+  - Place all items on floor (weapons, potions, keys, see Items tables)
+  - Create hero at entrance position with base stats
+  - The map layout must match the Zone Layout diagram and zone descriptions
+  - File: `app/services/game/setup.rb`
+  - Verify: `Game::Setup.call` in Rails console creates a complete game
+
+### Phase 2: Game Engine (Services)
+
+- [ ] **2.1 Game::FogService - Visibility**
+  - Calculate visible tiles: Manhattan distance <= 3 (or 4 with Amulet of Sight) from hero
+  - Walls block line of sight (ray casting from hero to each candidate tile)
+  - Closed doors also block LOS
+  - Update tile visibility: hidden -> visible (first time), visible -> explored (out of range), explored -> visible (back in range)
+  - File: `app/services/game/fog_service.rb`
+
+- [ ] **2.2 Game::MoveService - Movement**
+  - Move hero in direction (north/south/east/west)
+  - Block movement into walls and closed doors
+  - Moving onto a monster tile sets `hero.in_combat = true`, saves `previous_x/y`
+  - Increment `game.turn_count`, decrement `game.shrine_cooldown` if > 0
+  - Call FogService after each move
+  - File: `app/services/game/move_service.rb`
+
+- [ ] **2.3 Game::CombatService - Combat**
+  - `attack`: hero deals `hero_atk + equipment_bonus - monster_def` (min 1), monster counterattacks if alive
+  - `flee`: 50% chance, fail = monster attacks, success = hero returns to previous tile
+  - On monster death: grant XP, check level up (every 50 XP: max_hp+20, hp=max, atk+2, def+1), roll drops
+  - Set `hero.in_combat = false` after kill or successful flee
+  - File: `app/services/game/combat_service.rb`
+
+- [ ] **2.4 Game::ItemService - Items**
+  - `pick_up(item_name)`: pick up item from hero's tile, add to inventory (max 6 non-equipped items)
+  - `equip(item_name)`: equip weapon/armor/accessory, swap previous to inventory. Only outside combat.
+  - `use_item(item_name)`: consume item (heal, buff). In combat: monster still counterattacks after.
+  - Strength Elixir: ATK +3 for 5 turns (track with a counter on hero or game)
+  - File: `app/services/game/item_service.rb`
+
+- [ ] **2.5 Game::DoorService - Doors**
+  - `open_door(direction)`: check if door tile exists in that direction, check hero has required key_item in inventory
+  - Consume key item, set `door_open = true` on tile
+  - Fail message if no door or wrong/missing key
+  - File: `app/services/game/door_service.rb`
+
+- [ ] **2.6 Game::ShrineService - Shrines**
+  - `use_shrine`: hero must be on shrine tile, `game.shrine_cooldown` must be 0
+  - Restore hero HP to max, set `game.shrine_cooldown = 20`
+  - Return appropriate message (success, not on shrine, on cooldown with turns remaining)
+  - File: `app/services/game/shrine_service.rb`
+
+- [ ] **2.7 Game::StateQuery - Information**
+  - `look_around(game)`: narrative text of visible tiles, nearby monsters, items, doors, shrines
+  - `check_stats(game)`: hero stats, equipment, inventory, position, level, XP
+  - `check_map(game)`: ASCII mini-map of explored/visible tiles, hero = @, hidden = ?, walls = #, etc.
+  - `get_game_log(game, last_n)`: last N GameLog entries formatted as text
+  - All responses are narrative-style text (not JSON)
+  - File: `app/services/game/state_query.rb`
+
+### Phase 3: MCP Server (Tools)
+
+- [ ] **3.1 MCP Tools - All 12**
+  - Each tool is a class in `app/tools/` inheriting from `MCP::Tool`
+  - Tools delegate to service objects, return narrative text
+  - Tools need to find the current game (latest `in_progress` game)
+  - Exploration: `LookAroundTool`, `MoveTool`
+  - Combat: `AttackTool`, `FleeTool`
+  - Items: `PickUpTool`, `UseItemTool`, `EquipTool`
+  - Interaction: `OpenDoorTool`, `UseShrineTool`
+  - Information: `CheckStatsTool`, `CheckMapTool`, `GetGameLogTool`
+  - Files: `app/tools/*.rb` (12 files)
+
+### Phase 4: Frontend
+
+- [ ] **4.1 GameController + Routes**
+  - `GamesController` with actions: `show` (main game view), `create` (start new game), `destroy` (reset)
+  - Root route points to game show page
+  - `create` calls `Game::Setup.call` then redirects to show
+  - File: `app/controllers/games_controller.rb`, `config/routes.rb`
+
+- [ ] **4.2 SVG Board Rendering**
+  - 16x16 grid rendered as inline SVG in the game show view
+  - Each tile rendered based on type: walls (dark gray), floors (light), doors, entrance/exit, shrines
+  - Sprites/icons for: hero, each monster type, items on floor, doors (open/closed), shrines
+  - Fog of war: hidden tiles = black overlay, explored = dimmed overlay, visible = full brightness
+  - Layout: SVG board on left, stats panel + game log on right (Tailwind)
+  - Files: `app/views/games/show.html.erb`, partials for board/stats/log
+
+- [ ] **4.3 Turbo Streams - Live Updates**
+  - After each MCP tool call, broadcast updated board + stats + log via Turbo Streams
+  - Use ActionCable channel for game updates
+  - Board, stats panel, and game log each have a turbo frame/stream target
+  - Files: `app/channels/game_channel.rb`, Turbo Stream broadcasts in services or controller
+
+### Phase 5: AI Agent
+
+- [ ] **5.1 Gems + AI Agent Loop**
+  - Add `ruby-mcp-client` and `ruby-openai` (or equivalent) to Gemfile
+  - Agent script/job that: connects MCP client to local MCP server, sends system prompt to OpenAI, loops tool calls until game ends
+  - System prompt as defined in the "System Prompt for AI" section
+  - Can be triggered from GameController after game setup, or run as a rake task
+  - Files: `app/services/game/agent.rb` or `lib/tasks/agent.rake`, Gemfile
+
+### Phase 6: Polish
+
+- [ ] **6.1 Visual Polish + Animations**
+  - SVG animations for movement, combat hits, item pickups
+  - Shrine glow effect (ready vs cooldown)
+  - Death/victory screens
+  - Game log auto-scroll, turn counter display
+  - Any CSS/Tailwind refinements for presentation-ready look
+
+---
+
+## What Already Exists (from rails new + mcp-on-rails template)
+
+- Rails 8 app skeleton with Tailwind, Turbo, Stimulus, SQLite
+- `McpController` handling POST/GET/DELETE/OPTIONS on `/mcp`
+- MCP initializer auto-loading `app/tools/` and `app/prompts/`
+- `mcp` gem (~> 0.7.1) in Gemfile
+- `ApplicationRecord#to_mcp_response` helper
+- Rake tasks `mcp:tools` and `mcp:prompts`
+- ActionCable configured (async adapter in dev)
+
+---
+
+## Session Quick Start
+
+1. Read this file to understand the project and see what's done
+2. Find the next unchecked item in the Implementation Plan
+3. Implement it following the spec in this file
+4. Check it off and commit
+
+---
 
 ## Presentation Plan (10 min + 5 min Q&A)
 
