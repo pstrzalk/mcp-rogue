@@ -81,7 +81,7 @@ Leveling: every 50 XP = level up. Per level: Max HP +20, HP restored to max, ATK
 | Item | Slot | Effect | Location |
 |------|------|--------|----------|
 | Rusty Sword | weapon | ATK +3 | Zone 1, on floor |
-| Steel Blade | weapon | ATK +8 | Zone 2, behind Crystal Door |
+| Steel Blade | weapon | ATK +8 | Zone 3, on floor |
 | Flame Sword | weapon | ATK +12 | Side area (optional) |
 | Leather Armor | armor | Defense +3 | Zone 1, Skeleton drop (50%) |
 | Chain Mail | armor | Defense +7 | Zone 3, on floor |
@@ -92,7 +92,7 @@ Leveling: every 50 XP = level up. Per level: Max HP +20, HP restored to max, ATK
 
 | Item | Effect | Location |
 |------|--------|----------|
-| Health Potion | +30 HP | Zone 1 (x2), Zone 2 (x1) |
+| Health Potion | +30 HP | Zone 1 (x3) |
 | Greater Health Potion | +60 HP | Zone 3 (x1), Side area (x2) |
 | Strength Elixir | ATK +3 for 5 turns | Zone 3 (x1) |
 
@@ -159,26 +159,66 @@ Doors block passage and line of sight. Each requires a specific key item (consum
 
 ## Map Design
 
-### Zone Layout (conceptual)
+### ASCII Map (16x16, used by Games::Setup)
+
+Coordinate system: x=0-15 (left to right), y=0-15 (top to bottom). Entrance at bottom-left, exit at bottom-right.
 
 ```
-+-------+-------+
-| Zone 1| Zone 2|  (top half = Zones 1-2, left side)
-| Start |       |
-+---+---+-------+
-    |   Zone 3  |  (right side, large)
-    |           |
-+---+---+-------+
-| Side  | Boss  |
-| area  | room  |
-+-------+--+Exit+
+################
+#....5#....6...#
+#.g...#.8......#
+#2....#..k.....#
+#...g.D........#
+#4....#.f......#
+#..g..#...S....#
+###D###......7.#
+#.S..3#.....k..#
+#.s...#...9...w#
+#...s2#........#
+#r....##D####D##
+#2...r#..8#.S..#
+#..r1.#80.#....#
+#E....#!..#..BX#
+################
 ```
+
+### Map Legend
+
+**Terrain** (creates tile directly):
+`#` wall, `.` floor, `E` entrance, `X` exit, `S` shrine, `D` door
+
+**Monsters** (creates floor tile + monster):
+`r` Rat, `s` Skeleton, `g` Goblin, `k` Dark Knight, `f` Fire Elemental, `w` Shadow Wraith, `B` Dragon (Boss)
+
+**Items** (creates floor tile + item):
+`1` Rusty Sword, `2` Health Potion, `3` Iron Key, `4` Crystal Key, `5` Amulet of Sight, `6` Steel Blade, `7` Chain Mail, `8` Greater Health Potion, `9` Strength Elixir, `0` Flame Sword, `!` Ring of Strength
+
+### Zone Boundaries
+
+| Zone | Coordinates | Description |
+|------|------------|-------------|
+| Zone 1 | x=1-5, y=8-14 | Starting area (bottom-left) |
+| Zone 2 | x=1-5, y=1-6 | Upper-left area |
+| Zone 3 | x=7-14, y=1-10 | Right side (largest) |
+| Side area | x=7-9, y=12-14 | Bottom-center (optional reward) |
+| Boss room | x=11-14, y=12-14 | Bottom-right |
+
+### Door Positions
+
+All doors are the same tile type. Key-to-door mapping is handled by DoorService, not stored on the tile.
+
+| Door Position | Connects | Key |
+|---------------|----------|-----|
+| (3, 7) | Zone 1 to Zone 2 | Iron Key |
+| (6, 4) | Zone 2 to Zone 3 | Crystal Key |
+| (8, 11) | Zone 3 to Side area | Fire Scroll |
+| (13, 11) | Zone 3 to Boss room | Shadow Rune |
 
 ### Zones
 
 **Zone 1 (starting area)**: 3x Rat, 2x Skeleton, Rusty Sword (floor), 2x Health Potion, Iron Key. Shrine of Dawn at border.
 
-**Zone 2**: 3x Goblin, Leather Armor (floor), Health Potion, Amulet of Sight (hidden corner), Crystal Key. Iron Door entry from Zone 1.
+**Zone 2**: 3x Goblin, Health Potion (via Goblin drop), Amulet of Sight (hidden corner), Crystal Key. Iron Door entry from Zone 1. Leather Armor is a Skeleton drop (50%), not placed on floor.
 
 **Zone 3 (largest zone)**: 2x Dark Knight, Fire Elemental, Shadow Wraith, Steel Blade (floor), Chain Mail (floor), Greater Health Potion, Strength Elixir. Shrine of Light in center. Fire Seal to Side area, Shadow Gate to Boss room.
 
@@ -276,22 +316,22 @@ Hero
   - weapon_id, armor_id, accessory_id (references Item)
   - in_combat: boolean
   - previous_x, previous_y (for flee)
+  - strength_buff_turns: integer (default 0, tracks Strength Elixir buff: set to 5 on use, decremented each turn, +3 ATK while > 0)
 
 Tile
   - game_id, x, y
   - tile_type: enum (floor, wall, door, entrance, exit, shrine)
   - visibility: enum (hidden, explored, visible)
-  - door_key_item: string (nullable)
   - door_open: boolean (default false)
 
 Monster
   - game_id, x, y
   - monster_type: string
-  - hp, max_hp, atk, defense: integer
+  - hp, atk, defense: integer
   - xp_reward: integer
   - drop_item: string (nullable)
   - drop_chance: float
-  - alive: boolean (default true)
+  - scope :alive -> where(hp: 1..)
 
 Item
   - game_id
