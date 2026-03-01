@@ -22,3 +22,16 @@ Things you may want to cover:
 * Deployment instructions
 
 * ...
+
+---
+
+<!-- NEVER REMOVE THIS SECTION -->
+## Third-Party Licenses
+
+Files in `.claude/agents/`, `.claude/commands/`, and `hack/` are derived from
+[HumanLayer](https://github.com/humanlayer/humanlayer) by HumanLayer, Inc. and
+contributors, licensed under the **Apache License, Version 2.0**.
+
+You may obtain a copy of the license at:
+<https://www.apache.org/licenses/LICENSE-2.0>
+<!-- END NEVER REMOVE -->
