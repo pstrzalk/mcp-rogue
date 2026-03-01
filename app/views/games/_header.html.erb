@@ -1,0 +1,13 @@
+<div id="game_header" class="flex items-center justify-between mb-4">
+  <h1 class="text-2xl font-bold">MCP Rogue</h1>
+  <div class="flex gap-2 items-center">
+    <span class="text-gray-400 mr-2">Turn <%= game.turn_count %></span>
+    <% if game.won? %>
+      <span class="text-green-400 font-bold text-lg mr-2">Victory!</span>
+    <% elsif game.lost? %>
+      <span class="text-red-400 font-bold text-lg mr-2">Defeated...</span>
+    <% end %>
+    <%= button_to "New Game", game_path, method: :post, class: "bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded text-sm" %>
+    <%= button_to "Reset", game_path, method: :delete, class: "bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded text-sm", data: { turbo_confirm: "Reset the current game?" } %>
+  </div>
+</div>

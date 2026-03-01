@@ -1,0 +1,15 @@
+<div id="game_log" class="bg-gray-800 rounded-lg p-4 flex-1 overflow-hidden flex flex-col">
+  <h2 class="text-lg font-bold mb-3">Game Log</h2>
+  <div class="overflow-y-auto flex-1 space-y-1 text-sm font-mono" style="max-height: 300px;">
+    <% game.game_logs.order(created_at: :desc).limit(20).reverse_each do |entry| %>
+      <div class="text-gray-300">
+        <span class="text-gray-500">T<%= entry.turn %>:</span>
+        <span class="text-yellow-400">[<%= entry.action %>]</span>
+        <%= entry.result %>
+      </div>
+    <% end %>
+    <% if game.game_logs.none? %>
+      <div class="text-gray-500 italic">The adventure begins...</div>
+    <% end %>
+  </div>
+</div>

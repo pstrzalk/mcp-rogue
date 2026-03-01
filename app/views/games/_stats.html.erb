@@ -1,0 +1,67 @@
+<div id="game_stats" class="bg-gray-800 rounded-lg p-4">
+  <h2 class="text-lg font-bold mb-3">Hero - Level <%= game.hero.level %></h2>
+
+  <!-- HP Bar -->
+  <div class="mb-3">
+    <div class="flex justify-between text-sm mb-1">
+      <span>HP</span>
+      <span><%= game.hero.hp %>/<%= game.hero.max_hp %></span>
+    </div>
+    <div class="w-full bg-gray-700 rounded-full h-3">
+      <div class="<%= hp_bar_color(game.hero) %> h-3 rounded-full transition-all" style="width: <%= hp_bar_percentage(game.hero) %>%"></div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <%
+    hero = game.hero
+    weapon_bonus = hero.weapon&.effect_value || 0
+    armor_bonus = hero.armor&.effect_value || 0
+    accessory_atk = hero.accessory&.effect_type == "atk_bonus" ? hero.accessory.effect_value : 0
+    strength_buff = hero.strength_buff_turns > 0 ? 3 : 0
+    total_atk = hero.base_atk + weapon_bonus + accessory_atk + strength_buff
+    total_def = hero.base_defense + armor_bonus
+  %>
+  <div class="grid grid-cols-2 gap-2 text-sm mb-3">
+    <div>ATK: <span class="text-red-400"><%= total_atk %></span></div>
+    <div>DEF: <span class="text-blue-400"><%= total_def %></span></div>
+    <div>XP: <%= hero.xp %>/<%= hero.level * 50 %></div>
+    <div>Turn: <%= game.turn_count %></div>
+  </div>
+  <% if hero.strength_buff_turns > 0 %>
+    <div class="text-xs text-yellow-400 mb-2">Strength buff: <%= hero.strength_buff_turns %> turns</div>
+  <% end %>
+  <% if hero.in_combat? %>
+    <div class="text-xs text-red-400 font-bold mb-2">IN COMBAT</div>
+  <% end %>
+
+  <!-- Equipment -->
+  <h3 class="text-sm font-semibold mt-3 mb-1 text-gray-400">Equipment</h3>
+  <div class="text-sm space-y-1">
+    <div>⚔️ <%= hero.weapon&.name || "None" %></div>
+    <div>🛡️ <%= hero.armor&.name || "None" %></div>
+    <div>💍 <%= hero.accessory&.name || "None" %></div>
+  </div>
+
+  <!-- Inventory -->
+  <h3 class="text-sm font-semibold mt-3 mb-1 text-gray-400">Inventory</h3>
+  <%
+    equipped_ids = [hero.weapon_id, hero.armor_id, hero.accessory_id].compact
+    inventory = game.items.where(picked_up: true, used: false)
+    inventory = inventory.where.not(id: equipped_ids) if equipped_ids.any?
+  %>
+  <% if inventory.any? %>
+    <div class="text-sm space-y-1">
+      <% inventory.each do |item| %>
+        <div><%= item_emoji(item) %> <%= item.name %></div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-sm text-gray-500">(empty)</div>
+  <% end %>
+
+  <!-- Shrine Cooldown -->
+  <% if game.shrine_cooldown > 0 %>
+    <div class="text-xs text-gray-500 mt-3">Shrine recharges in <%= game.shrine_cooldown %> moves</div>
+  <% end %>
+</div>

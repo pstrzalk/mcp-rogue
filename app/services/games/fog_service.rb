@@ -82,7 +82,7 @@ module Games
     end
 
     def find_tile(x, y)
-      @tiles_cache ||= @game.tiles.index_by { |t| [ t.x, t.y ] }
+      @tiles_cache ||= Tile.where(game_id: @game.id).index_by { |t| [ t.x, t.y ] }
       @tiles_cache[[ x, y ]]
     end
 

@@ -1,0 +1,40 @@
+<div id="game_board">
+<%
+  tile_size = 40
+  board_size = 16 * tile_size
+  tiles_by_pos = game.tiles.index_by { |t| [t.x, t.y] }
+  monsters_by_pos = game.monsters.alive.index_by { |m| [m.x, m.y] }
+  items_by_pos = game.items.where(picked_up: false).where.not(x: nil).group_by { |i| [i.x, i.y] }
+  hero = game.hero
+%>
+<svg width="<%= board_size %>" height="<%= board_size %>" viewBox="0 0 <%= board_size %> <%= board_size %>" xmlns="http://www.w3.org/2000/svg">
+  <rect width="<%= board_size %>" height="<%= board_size %>" fill="#111" />
+  <% (0..15).each do |y| %>
+    <% (0..15).each do |x| %>
+      <% tile = tiles_by_pos[[x, y]] %>
+      <% next unless tile %>
+      <% px = x * tile_size %>
+      <% py = y * tile_size %>
+
+      <% if tile.hidden? %>
+        <rect x="<%= px %>" y="<%= py %>" width="<%= tile_size %>" height="<%= tile_size %>" fill="#111" />
+      <% elsif tile.explored? %>
+        <g opacity="0.4">
+          <%= render "games/tile", tile: tile, px: px, py: py, tile_size: tile_size %>
+        </g>
+      <% else %>
+        <% is_hero_tile = hero.x == x && hero.y == y %>
+        <%= render "games/tile", tile: tile, px: px, py: py, tile_size: tile_size, hide_emoji: is_hero_tile %>
+        <% if is_hero_tile %>
+          <circle cx="<%= px + tile_size/2 %>" cy="<%= py + tile_size/2 %>" r="16" fill="#facc15" opacity="0.4" />
+          <text x="<%= px + tile_size/2 %>" y="<%= py + tile_size/2 + 7 %>" text-anchor="middle" font-size="26">🧙</text>
+        <% elsif monsters_by_pos[[x, y]] %>
+          <text x="<%= px + tile_size/2 %>" y="<%= py + tile_size/2 + 7 %>" text-anchor="middle" font-size="24"><%= monster_emoji(monsters_by_pos[[x, y]].monster_type) %></text>
+        <% elsif items_by_pos[[x, y]] %>
+          <text x="<%= px + tile_size/2 %>" y="<%= py + tile_size/2 + 7 %>" text-anchor="middle" font-size="24"><%= item_emoji(items_by_pos[[x, y]].first) %></text>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</svg>
+</div>

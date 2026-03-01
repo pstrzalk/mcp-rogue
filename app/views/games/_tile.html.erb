@@ -1,0 +1,8 @@
+<% fill = tile_fill_color(tile) %>
+<rect x="<%= px %>" y="<%= py %>" width="<%= tile_size %>" height="<%= tile_size %>" fill="<%= fill %>" stroke="#333" stroke-width="0.5" />
+<% unless local_assigns[:hide_emoji] %>
+  <% emoji = tile_emoji(tile) %>
+  <% if emoji %>
+    <text x="<%= px + tile_size/2 %>" y="<%= py + tile_size/2 + 7 %>" text-anchor="middle" font-size="24"><%= emoji %></text>
+  <% end %>
+<% end %>

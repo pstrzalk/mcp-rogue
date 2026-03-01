@@ -1,0 +1,20 @@
+<% if @game %>
+  <%= turbo_stream_from @game %>
+
+  <%= render "games/header", game: @game %>
+
+  <!-- Game Board + Panels -->
+  <div class="flex gap-6">
+    <%= render "games/board", game: @game %>
+    <div class="flex flex-col gap-4 w-80">
+      <%= render "games/stats", game: @game %>
+      <%= render "games/game_log", game: @game %>
+    </div>
+  </div>
+<% else %>
+  <div class="text-center mt-20">
+    <h1 class="text-3xl font-bold mb-6">MCP Rogue</h1>
+    <p class="mb-4 text-gray-400">A dungeon crawler played by AI through Model Context Protocol</p>
+    <%= button_to "Start Game", game_path, method: :post, class: "bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg text-lg" %>
+  </div>
+<% end %>

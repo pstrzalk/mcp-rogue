@@ -1,5 +1,5 @@
 class Monster < ApplicationRecord
-  belongs_to :game
+  belongs_to :game, touch: true
 
   validates :monster_type, :hp, :atk, :defense, :xp_reward, presence: true
   validates :x, :y, presence: true

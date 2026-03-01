@@ -517,13 +517,13 @@ After completing a section, check it off and commit.
 
 ### Phase 4: Frontend
 
-- [ ] **4.1 GameController + Routes**
+- [x] **4.1 GameController + Routes**
   - `GamesController` with actions: `show` (main game view), `create` (start new game), `destroy` (reset)
   - Root route points to game show page
   - `create` calls `Games::Setup.call` then redirects to show
   - File: `app/controllers/games_controller.rb`, `config/routes.rb`
 
-- [ ] **4.2 SVG Board Rendering**
+- [x] **4.2 SVG Board Rendering**
   - 16x16 grid rendered as inline SVG in the game show view
   - Each tile rendered based on type: walls (dark gray), floors (light), doors, entrance/exit, shrines
   - Sprites/icons for: hero, each monster type, items on floor, doors (open/closed), shrines
@@ -531,7 +531,7 @@ After completing a section, check it off and commit.
   - Layout: SVG board on left, stats panel + game log on right (Tailwind)
   - Files: `app/views/games/show.html.erb`, partials for board/stats/log
 
-- [ ] **4.3 Turbo Streams - Live Updates**
+- [x] **4.3 Turbo Streams - Live Updates**
   - After each MCP tool call, broadcast updated board + stats + log via Turbo Streams
   - Use ActionCable channel for game updates
   - Board, stats panel, and game log each have a turbo frame/stream target
