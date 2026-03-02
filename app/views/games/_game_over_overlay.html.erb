@@ -5,29 +5,145 @@
   <!-- Backdrop -->
   <div class="absolute inset-0 bg-black/85"></div>
 
+  <% if game.won? %>
+    <!-- Victory particles -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <% 20.times do |i| %>
+        <div style="
+          position: absolute;
+          left: <%= rand(5..95) %>%;
+          top: -10%;
+          width: <%= rand(6..14) %>px;
+          height: <%= rand(6..14) %>px;
+          background: <%= ['#fbbf24', '#f59e0b', '#fcd34d', '#fef3c7', '#f97316', '#fb923c'][i % 6] %>;
+          border-radius: <%= rand > 0.5 ? '50%' : '2px' %>;
+          animation: confetti-fall <%= rand(2.0..4.0).round(1) %>s linear <%= rand(0.0..2.0).round(1) %>s infinite;
+          opacity: 0.9;
+        "></div>
+      <% end %>
+    </div>
+  <% end %>
+
   <!-- Content -->
   <div class="relative text-center z-10" style="animation: slide-up-fade-in 0.8s ease-out 0.3s both;">
     <% if game.won? %>
-      <h1 class="text-6xl font-bold text-yellow-400 mb-4" style="text-shadow: 0 0 40px rgba(250, 204, 21, 0.5);">
+      <!-- Trophy SVG -->
+      <div style="animation: trophy-bounce 1s ease-out 0.6s both;">
+        <svg width="120" height="120" viewBox="0 0 120 120" class="mx-auto mb-4">
+          <!-- Trophy glow -->
+          <defs>
+            <radialGradient id="trophy-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" style="stop-color: #fbbf24; stop-opacity: 0.6;">
+                <animate attributeName="stop-opacity" values="0.6;0.3;0.6" dur="2s" repeatCount="indefinite"/>
+              </stop>
+              <stop offset="100%" style="stop-color: #fbbf24; stop-opacity: 0;"/>
+            </radialGradient>
+            <linearGradient id="trophy-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color: #fcd34d;"/>
+              <stop offset="50%" style="stop-color: #f59e0b;"/>
+              <stop offset="100%" style="stop-color: #d97706;"/>
+            </linearGradient>
+          </defs>
+          <!-- Glow circle -->
+          <circle cx="60" cy="55" r="55" fill="url(#trophy-glow)"/>
+          <!-- Trophy cup -->
+          <path d="M40 30 h40 l-5 35 h-30 z" fill="url(#trophy-gold)" stroke="#b45309" stroke-width="1.5"/>
+          <!-- Trophy handles -->
+          <path d="M40 35 Q25 35 25 50 Q25 60 38 58" fill="none" stroke="url(#trophy-gold)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M80 35 Q95 35 95 50 Q95 60 82 58" fill="none" stroke="url(#trophy-gold)" stroke-width="4" stroke-linecap="round"/>
+          <!-- Trophy stem -->
+          <rect x="52" y="65" width="16" height="12" rx="2" fill="url(#trophy-gold)" stroke="#b45309" stroke-width="1"/>
+          <!-- Trophy base -->
+          <rect x="42" y="77" width="36" height="8" rx="3" fill="url(#trophy-gold)" stroke="#b45309" stroke-width="1"/>
+          <!-- Star on trophy -->
+          <polygon points="60,38 63,46 72,46 65,51 67,60 60,55 53,60 55,51 48,46 57,46" fill="#fef3c7" opacity="0.9"/>
+          <!-- Sparkle lines -->
+          <line x1="30" y1="20" x2="25" y2="12" stroke="#fcd34d" stroke-width="2" opacity="0.8">
+            <animate attributeName="opacity" values="0.8;0.2;0.8" dur="1.5s" repeatCount="indefinite"/>
+          </line>
+          <line x1="90" y1="20" x2="95" y2="12" stroke="#fcd34d" stroke-width="2" opacity="0.6">
+            <animate attributeName="opacity" values="0.6;0.2;0.6" dur="1.8s" repeatCount="indefinite"/>
+          </line>
+          <line x1="60" y1="15" x2="60" y2="6" stroke="#fcd34d" stroke-width="2" opacity="0.7">
+            <animate attributeName="opacity" values="0.7;0.2;0.7" dur="1.3s" repeatCount="indefinite"/>
+          </line>
+          <circle cx="22" cy="28" r="2" fill="#fcd34d" opacity="0.6">
+            <animate attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="98" cy="28" r="2" fill="#fcd34d" opacity="0.5">
+            <animate attributeName="opacity" values="0.5;0;0.5" dur="2.3s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+      </div>
+
+      <h1 class="text-8xl font-black mb-2 tracking-wider"
+          style="background: linear-gradient(to bottom, #fef3c7, #fbbf24, #d97706);
+                 -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+                 filter: drop-shadow(0 0 30px rgba(250, 204, 21, 0.5)) drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+                 animation: victory-glow 2s ease-in-out infinite;">
         VICTORY
       </h1>
-      <p class="text-xl text-yellow-200 mb-8">The dragon falls. You are free.</p>
+      <p class="text-2xl text-yellow-200 mb-10 font-light tracking-wide"
+         style="animation: slide-up-fade-in 1s ease-out 1s both;">
+        The dragon falls. The hero escapes the dungeon!
+      </p>
     <% else %>
-      <h1 class="text-6xl font-bold text-red-500 mb-4" style="text-shadow: 0 0 40px rgba(239, 68, 68, 0.5);">
+      <!-- Skull SVG for defeat -->
+      <div style="animation: defeat-pulse 2s ease-in-out infinite;">
+        <svg width="100" height="100" viewBox="0 0 100 100" class="mx-auto mb-4">
+          <defs>
+            <radialGradient id="skull-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" style="stop-color: #ef4444; stop-opacity: 0.4;"/>
+              <stop offset="100%" style="stop-color: #ef4444; stop-opacity: 0;"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="45" fill="url(#skull-glow)"/>
+          <!-- Skull shape -->
+          <ellipse cx="50" cy="40" rx="25" ry="28" fill="#374151" stroke="#6b7280" stroke-width="1.5"/>
+          <!-- Eyes -->
+          <ellipse cx="40" cy="36" rx="6" ry="7" fill="#111827"/>
+          <ellipse cx="60" cy="36" rx="6" ry="7" fill="#111827"/>
+          <!-- Eye glow -->
+          <ellipse cx="40" cy="36" rx="3" ry="3.5" fill="#ef4444" opacity="0.6">
+            <animate attributeName="opacity" values="0.6;0.2;0.6" dur="2s" repeatCount="indefinite"/>
+          </ellipse>
+          <ellipse cx="60" cy="36" rx="3" ry="3.5" fill="#ef4444" opacity="0.6">
+            <animate attributeName="opacity" values="0.6;0.2;0.6" dur="2s" repeatCount="indefinite"/>
+          </ellipse>
+          <!-- Nose -->
+          <polygon points="50,44 47,50 53,50" fill="#111827"/>
+          <!-- Jaw -->
+          <rect x="38" y="55" width="24" height="8" rx="2" fill="#374151" stroke="#6b7280" stroke-width="1"/>
+          <!-- Teeth -->
+          <line x1="42" y1="55" x2="42" y2="63" stroke="#6b7280" stroke-width="1"/>
+          <line x1="46" y1="55" x2="46" y2="63" stroke="#6b7280" stroke-width="1"/>
+          <line x1="50" y1="55" x2="50" y2="63" stroke="#6b7280" stroke-width="1"/>
+          <line x1="54" y1="55" x2="54" y2="63" stroke="#6b7280" stroke-width="1"/>
+          <line x1="58" y1="55" x2="58" y2="63" stroke="#6b7280" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <h1 class="text-8xl font-black text-red-500 mb-2 tracking-wider"
+          style="text-shadow: 0 0 40px rgba(239, 68, 68, 0.5), 0 4px 8px rgba(0,0,0,0.5);">
         DEFEATED
       </h1>
-      <p class="text-xl text-red-300 mb-8">The dungeon claims another soul...</p>
+      <p class="text-2xl text-red-300 mb-10 font-light tracking-wide"
+         style="animation: slide-up-fade-in 1s ease-out 1s both;">
+        The dungeon claims another soul...
+      </p>
     <% end %>
 
     <!-- Stats Summary -->
-    <div class="bg-gray-800/80 rounded-lg p-6 inline-block mb-8 text-left">
+    <div class="bg-gray-800/80 rounded-lg p-6 inline-block mb-8 text-left border <%= game.won? ? 'border-yellow-900/50' : 'border-red-900/50' %>"
+         style="animation: slide-up-fade-in 1s ease-out 1.2s both; backdrop-filter: blur(8px);">
+      <h3 class="text-sm font-semibold uppercase tracking-widest <%= game.won? ? 'text-yellow-500' : 'text-red-500' %> mb-3">Adventure Summary</h3>
       <div class="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
         <div class="text-gray-400">Level reached:</div>
         <div class="text-white font-bold"><%= game.hero.level %></div>
         <div class="text-gray-400">Turns taken:</div>
         <div class="text-white font-bold"><%= game.turn_count %></div>
         <div class="text-gray-400">Monsters slain:</div>
-        <div class="text-white font-bold"><%= game.monsters.where("hp <= 0").count %></div>
+        <div class="text-white font-bold"><%= game.monsters.where("hp <= 0").count %> / <%= game.monsters.count %></div>
         <div class="text-gray-400">Items collected:</div>
         <div class="text-white font-bold"><%= game.items.where(picked_up: true).count %></div>
         <div class="text-gray-400">Final HP:</div>
@@ -35,9 +151,9 @@
       </div>
     </div>
 
-    <div>
+    <div style="animation: slide-up-fade-in 1s ease-out 1.5s both;">
       <%= button_to "Play Again", game_path, method: :post,
-          class: "bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors" %>
+          class: "bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-all hover:scale-105 shadow-lg shadow-green-900/30" %>
     </div>
   </div>
 </div>

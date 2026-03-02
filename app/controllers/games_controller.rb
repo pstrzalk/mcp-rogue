@@ -1,6 +1,6 @@
 class GamesController < ApplicationController
   def show
-    @game = Game.in_progress.last
+    @game = Game.in_progress.last || Game.order(updated_at: :desc).first
   end
 
   def create

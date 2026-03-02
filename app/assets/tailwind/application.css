@@ -87,3 +87,32 @@
 @keyframes xp-fill {
   from { width: 0%; }
 }
+
+/* Victory trophy bounce in */
+@keyframes trophy-bounce {
+  0% { opacity: 0; transform: scale(0) rotate(-15deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(5deg); }
+  70% { transform: scale(0.9) rotate(-2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+/* Victory title glow pulse */
+@keyframes victory-glow {
+  0%, 100% { filter: drop-shadow(0 0 30px rgba(250, 204, 21, 0.5)) drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
+  50% { filter: drop-shadow(0 0 50px rgba(250, 204, 21, 0.8)) drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
+}
+
+/* Confetti falling particles */
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+  25% { transform: translateY(25vh) rotate(120deg) translateX(15px); }
+  50% { transform: translateY(50vh) rotate(240deg) translateX(-10px); }
+  75% { transform: translateY(75vh) rotate(360deg) translateX(20px); }
+  100% { transform: translateY(110vh) rotate(480deg); opacity: 0; }
+}
+
+/* Defeat skull pulse */
+@keyframes defeat-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
