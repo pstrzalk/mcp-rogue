@@ -68,3 +68,5 @@ group :test do
 end
 
 gem "mcp", "~> 0.7.1"
+gem "ruby-mcp-client", "~> 1.0", require: "mcp_client"
+gem "ruby-openai", "~> 8.3"

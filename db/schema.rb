@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_01_202752) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_01_235527) do
   create_table "game_logs", force: :cascade do |t|
     t.string "action", null: false
     t.datetime "created_at", null: false
@@ -22,6 +22,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_01_202752) do
   end
 
   create_table "games", force: :cascade do |t|
+    t.boolean "agent_running", default: false
     t.datetime "created_at", null: false
     t.integer "shrine_cooldown", default: 0, null: false
     t.integer "status", default: 0, null: false

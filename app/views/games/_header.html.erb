@@ -7,6 +7,11 @@
     <% elsif game.lost? %>
       <span class="text-red-400 font-bold text-lg mr-2">Defeated...</span>
     <% end %>
+    <% if game.in_progress? && !game.agent_running? %>
+      <%= button_to "Start AI", start_agent_game_path, method: :post, class: "bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded text-sm" %>
+    <% elsif game.agent_running? %>
+      <span class="text-purple-400 text-sm animate-pulse">AI Playing...</span>
+    <% end %>
     <%= button_to "New Game", game_path, method: :post, class: "bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded text-sm" %>
     <%= button_to "Reset", game_path, method: :delete, class: "bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded text-sm", data: { turbo_confirm: "Reset the current game?" } %>
   </div>
