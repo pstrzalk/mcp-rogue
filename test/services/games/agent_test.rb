@@ -89,8 +89,7 @@ class Games::AgentTest < ActiveSupport::TestCase
   test "resets retry count after a successful call" do
     call_count = 0
     responses = [
-      tool_call_response([{ id: "call_1", name: "look_around", arguments: "{}" }]),
-      stop_response
+      tool_call_response([{ id: "call_1", name: "look_around", arguments: "{}" }])
     ]
 
     fake_openai = build_openai_client do |**_args|
@@ -102,11 +101,16 @@ class Games::AgentTest < ActiveSupport::TestCase
       end
     end
 
-    agent = build_agent_with_clients(openai: fake_openai)
+    fake_mcp = build_mcp_client do |name, _args|
+      @game.update!(status: :won)
+      { "content" => [{ "type" => "text", "text" => "Result of #{name}" }] }
+    end
+
+    agent = build_agent_with_clients(openai: fake_openai, mcp: fake_mcp)
 
     agent.call
 
-    # 1 error + 1 tool call + 1 stop = 3 calls total
+    # 1 error + 1 tool call + 1 game-over check = 3 calls total
     assert_equal 3, call_count
     @game.reload
     assert_not @game.agent_running?

@@ -1,9 +1,10 @@
 module Games
   class Agent
     MODEL = "gpt-5-mini"
-    DELAY_BETWEEN_CALLS = 1.5
+    DELAY_BETWEEN_CALLS = 0.5
     MAX_RETRIES = 3
     MAX_TURNS = 500
+    MAX_TEXT_REPLIES = 5
 
     SYSTEM_PROMPT = <<~PROMPT
       You are a brave hero trapped in a dark dungeon. To escape, you must:
@@ -56,6 +57,7 @@ module Games
       messages = initial_messages
       retries = 0
       turns = 0
+      text_replies = 0
 
       loop do
         break if turns >= MAX_TURNS
@@ -68,7 +70,15 @@ module Games
         message = response.dig("choices", 0, "message")
         finish_reason = response.dig("choices", 0, "finish_reason")
 
-        break if finish_reason == "stop" || message["tool_calls"].nil?
+        if message["tool_calls"].nil? || message["tool_calls"].empty?
+          text_replies += 1
+          break if text_replies >= MAX_TEXT_REPLIES
+          messages << { role: "assistant", content: message["content"] || "" }
+          messages << { role: "user", content: "Continue playing. Use your tools to take the next action." }
+          next
+        end
+
+        text_replies = 0
 
         messages << { role: "assistant", tool_calls: message["tool_calls"] }
 
@@ -99,7 +109,8 @@ module Games
           Rails.logger.error("[Games::Agent] Max retries reached, stopping agent")
           break
         end
-        sleep(2**retries) unless @delay == 0
+        # sleep(2**retries) unless @delay == 0
+        sleep(1) unless @delay == 0
       end
 
       mcp.cleanup
