@@ -43,12 +43,22 @@ module Games
       slot = item.item_type  # "weapon", "armor", or "accessory"
       previous = @hero.send(slot)
 
+      old_atk = effective_atk
+      old_def = effective_defense
+      old_vision = vision_radius
+
       @hero.update!(slot => item)
+      @hero.reload
+
+      new_atk = effective_atk
+      new_def = effective_defense
+      new_vision = vision_radius
 
       result = "You equip the #{item_name}."
       if previous
         result += " You unequip the #{previous.name}."
       end
+      result += stat_change_summary(old_atk, new_atk, old_def, new_def, old_vision, new_vision)
 
       log_action("equip", result)
       result
@@ -94,6 +104,35 @@ module Games
       else
         "You use #{item.name}."
       end
+    end
+
+    def effective_atk
+      weapon_bonus = @hero.weapon&.effect_value || 0
+      accessory_atk = @hero.accessory&.effect_type == "atk_bonus" ? @hero.accessory.effect_value : 0
+      @hero.base_atk + weapon_bonus + accessory_atk
+    end
+
+    def effective_defense
+      armor_bonus = @hero.armor&.effect_value || 0
+      @hero.base_defense + armor_bonus
+    end
+
+    def vision_radius
+      @hero.accessory&.effect_type == "vision_bonus" ? 4 : 3
+    end
+
+    def stat_change_summary(old_atk, new_atk, old_def, new_def, old_vision, new_vision)
+      changes = []
+      changes << format_change("ATK", old_atk, new_atk) if old_atk != new_atk
+      changes << format_change("DEF", old_def, new_def) if old_def != new_def
+      changes << format_change("Vision", old_vision, new_vision) if old_vision != new_vision
+      changes.any? ? " (#{changes.join(', ')})" : ""
+    end
+
+    def format_change(label, old_val, new_val)
+      diff = new_val - old_val
+      sign = diff > 0 ? "+" : ""
+      "#{label}: #{old_val} -> #{new_val} [#{sign}#{diff}]"
     end
 
     def log_action(action, result)
