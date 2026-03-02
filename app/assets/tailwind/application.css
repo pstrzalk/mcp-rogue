@@ -1,1 +1,89 @@
 @import "tailwindcss";
+
+/* Hero glow pulse */
+@keyframes hero-pulse {
+  0%, 100% { opacity: 0.4; r: 16; }
+  50% { opacity: 0.7; r: 19; }
+}
+
+/* Shrine ready glow */
+@keyframes shrine-glow {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.8; }
+}
+
+/* Screen shake for combat */
+@keyframes screen-shake {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-3px, -2px); }
+  20% { transform: translate(3px, 1px); }
+  30% { transform: translate(-2px, 3px); }
+  40% { transform: translate(2px, -2px); }
+  50% { transform: translate(-3px, 1px); }
+  60% { transform: translate(3px, -1px); }
+  70% { transform: translate(-1px, 2px); }
+  80% { transform: translate(2px, -3px); }
+  90% { transform: translate(-2px, 2px); }
+}
+
+/* Floating damage number */
+@keyframes float-up-fade {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-30px); }
+}
+
+/* Item pickup sparkle */
+@keyframes sparkle {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.5); }
+  100% { opacity: 0; transform: scale(2); }
+}
+
+/* Victory/defeat text entrance */
+@keyframes slide-up-fade-in {
+  0% { opacity: 0; transform: translateY(40px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Overlay backdrop fade */
+@keyframes fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* Combat hit flash */
+@keyframes hit-flash {
+  0%, 100% { opacity: 0; }
+  20% { opacity: 0.6; }
+}
+
+/* Bounce on arrival (movement) */
+@keyframes bounce-in {
+  0% { transform: scale(0.5); opacity: 0.5; }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Level up burst */
+@keyframes level-up-burst {
+  0% { opacity: 0; transform: scale(0.5); }
+  30% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(2); }
+}
+
+/* Door opening flash */
+@keyframes door-flash {
+  0% { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+/* Stat change highlight */
+@keyframes stat-highlight {
+  0% { background-color: rgba(250, 204, 21, 0.3); }
+  100% { background-color: transparent; }
+}
+
+/* XP bar fill animation */
+@keyframes xp-fill {
+  from { width: 0%; }
+}

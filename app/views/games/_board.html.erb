@@ -1,4 +1,11 @@
-<div id="game_board">
+<div id="game_board"
+     data-controller="game-board"
+     data-game-board-last-action-value="<%= last_action_name(game) %>"
+     data-game-board-in-combat-value="<%= game.hero.in_combat? %>"
+     data-game-board-damage-dealt-value="<%= last_damage_dealt(game) %>"
+     data-game-board-damage-received-value="<%= last_damage_received(game) %>"
+     data-game-board-hero-x-value="<%= game.hero.x %>"
+     data-game-board-hero-y-value="<%= game.hero.y %>">
 <%
   tile_size = 40
   board_size = 16 * tile_size
@@ -25,9 +32,21 @@
       <% else %>
         <% is_hero_tile = hero.x == x && hero.y == y %>
         <%= render "games/tile", tile: tile, px: px, py: py, tile_size: tile_size, hide_emoji: is_hero_tile %>
+
+        <%# Shrine glow when ready %>
+        <% if tile.shrine? && game.shrine_cooldown == 0 %>
+          <circle cx="<%= px + tile_size/2 %>" cy="<%= py + tile_size/2 %>" r="14"
+                  fill="#818cf8" opacity="0.3"
+                  style="animation: shrine-glow 2s ease-in-out infinite;" />
+        <% end %>
+
         <% if is_hero_tile %>
-          <circle cx="<%= px + tile_size/2 %>" cy="<%= py + tile_size/2 %>" r="16" fill="#facc15" opacity="0.4" />
-          <text x="<%= px + tile_size/2 %>" y="<%= py + tile_size/2 + 7 %>" text-anchor="middle" font-size="26">🧙</text>
+          <circle cx="<%= px + tile_size/2 %>" cy="<%= py + tile_size/2 %>" r="16"
+                  fill="<%= hero.in_combat? ? '#f87171' : '#facc15' %>"
+                  style="animation: hero-pulse 1.5s ease-in-out infinite;" />
+          <text x="<%= px + tile_size/2 %>" y="<%= py + tile_size/2 + 7 %>"
+                text-anchor="middle" font-size="26"
+                style="animation: bounce-in 0.3s ease-out;">&#x1F9D9;</text>
         <% elsif monsters_by_pos[[x, y]] %>
           <text x="<%= px + tile_size/2 %>" y="<%= py + tile_size/2 + 7 %>" text-anchor="middle" font-size="24"><%= monster_emoji(monsters_by_pos[[x, y]].monster_type) %></text>
         <% elsif items_by_pos[[x, y]] %>
@@ -36,5 +55,14 @@
       <% end %>
     <% end %>
   <% end %>
+
+  <!-- Vignette overlay -->
+  <defs>
+    <radialGradient id="vignette">
+      <stop offset="60%" stop-color="transparent" />
+      <stop offset="100%" stop-color="rgba(0,0,0,0.4)" />
+    </radialGradient>
+  </defs>
+  <rect width="<%= board_size %>" height="<%= board_size %>" fill="url(#vignette)" pointer-events="none" />
 </svg>
 </div>

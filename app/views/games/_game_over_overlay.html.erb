@@ -1,0 +1,44 @@
+<% if game.won? || game.lost? %>
+<div id="game_over_overlay"
+     class="fixed inset-0 z-50 flex items-center justify-center"
+     style="animation: fade-in 0.8s ease-out;">
+  <!-- Backdrop -->
+  <div class="absolute inset-0 bg-black/85"></div>
+
+  <!-- Content -->
+  <div class="relative text-center z-10" style="animation: slide-up-fade-in 0.8s ease-out 0.3s both;">
+    <% if game.won? %>
+      <h1 class="text-6xl font-bold text-yellow-400 mb-4" style="text-shadow: 0 0 40px rgba(250, 204, 21, 0.5);">
+        VICTORY
+      </h1>
+      <p class="text-xl text-yellow-200 mb-8">The dragon falls. You are free.</p>
+    <% else %>
+      <h1 class="text-6xl font-bold text-red-500 mb-4" style="text-shadow: 0 0 40px rgba(239, 68, 68, 0.5);">
+        DEFEATED
+      </h1>
+      <p class="text-xl text-red-300 mb-8">The dungeon claims another soul...</p>
+    <% end %>
+
+    <!-- Stats Summary -->
+    <div class="bg-gray-800/80 rounded-lg p-6 inline-block mb-8 text-left">
+      <div class="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
+        <div class="text-gray-400">Level reached:</div>
+        <div class="text-white font-bold"><%= game.hero.level %></div>
+        <div class="text-gray-400">Turns taken:</div>
+        <div class="text-white font-bold"><%= game.turn_count %></div>
+        <div class="text-gray-400">Monsters slain:</div>
+        <div class="text-white font-bold"><%= game.monsters.where("hp <= 0").count %></div>
+        <div class="text-gray-400">Items collected:</div>
+        <div class="text-white font-bold"><%= game.items.where(picked_up: true).count %></div>
+        <div class="text-gray-400">Final HP:</div>
+        <div class="text-white font-bold"><%= game.hero.hp %>/<%= game.hero.max_hp %></div>
+      </div>
+    </div>
+
+    <div>
+      <%= button_to "Play Again", game_path, method: :post,
+          class: "bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors" %>
+    </div>
+  </div>
+</div>
+<% end %>

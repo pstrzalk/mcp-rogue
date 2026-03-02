@@ -1,10 +1,13 @@
-<div id="game_log" class="bg-gray-800 rounded-lg p-4 flex-1 overflow-hidden flex flex-col">
+<div id="game_log" class="bg-gray-800 rounded-lg p-4 flex-1 overflow-hidden flex flex-col"
+     data-controller="game-log">
   <h2 class="text-lg font-bold mb-3">Game Log</h2>
-  <div class="overflow-y-auto flex-1 space-y-1 text-sm font-mono" style="max-height: 300px;">
+  <div class="overflow-y-auto flex-1 space-y-1 text-sm font-mono"
+       style="max-height: 300px;"
+       data-game-log-target="entries">
     <% game.game_logs.order(created_at: :desc).limit(20).reverse_each do |entry| %>
-      <div class="text-gray-300">
+      <div class="<%= game_log_entry_classes(entry) %>">
         <span class="text-gray-500">T<%= entry.turn %>:</span>
-        <span class="text-yellow-400">[<%= entry.action %>]</span>
+        <span class="<%= game_log_action_color(entry.action) %>">[<%= entry.action %>]</span>
         <%= entry.result %>
       </div>
     <% end %>

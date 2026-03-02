@@ -1,5 +1,9 @@
 <div id="game_stats" class="bg-gray-800 rounded-lg p-4">
-  <h2 class="text-lg font-bold mb-3">Hero - Level <%= game.hero.level %></h2>
+  <% level_up = game.game_logs.where(turn: game.turn_count).where("result LIKE ?", "%Level up%").exists? %>
+  <h2 class="text-lg font-bold mb-3 <%= 'text-yellow-300' if level_up %>"
+      <%= 'style="animation: stat-highlight 1.5s ease-out;"'.html_safe if level_up %>>
+    Hero - Level <%= game.hero.level %>
+  </h2>
 
   <!-- HP Bar -->
   <div class="mb-3">
@@ -9,6 +13,18 @@
     </div>
     <div class="w-full bg-gray-700 rounded-full h-3">
       <div class="<%= hp_bar_color(game.hero) %> h-3 rounded-full transition-all" style="width: <%= hp_bar_percentage(game.hero) %>%"></div>
+    </div>
+  </div>
+
+  <!-- XP Bar -->
+  <div class="mb-3">
+    <div class="flex justify-between text-sm mb-1">
+      <span>XP</span>
+      <span><%= game.hero.xp %>/<%= game.hero.level * 50 %></span>
+    </div>
+    <div class="w-full bg-gray-700 rounded-full h-2">
+      <div class="bg-purple-500 h-2 rounded-full transition-all"
+           style="width: <%= xp_bar_percentage(game.hero) %>%; animation: xp-fill 0.5s ease-out;"></div>
     </div>
   </div>
 
@@ -25,7 +41,6 @@
   <div class="grid grid-cols-2 gap-2 text-sm mb-3">
     <div>ATK: <span class="text-red-400"><%= total_atk %></span></div>
     <div>DEF: <span class="text-blue-400"><%= total_def %></span></div>
-    <div>XP: <%= hero.xp %>/<%= hero.level * 50 %></div>
     <div>Turn: <%= game.turn_count %></div>
   </div>
   <% if hero.strength_buff_turns > 0 %>
@@ -38,9 +53,9 @@
   <!-- Equipment -->
   <h3 class="text-sm font-semibold mt-3 mb-1 text-gray-400">Equipment</h3>
   <div class="text-sm space-y-1">
-    <div>⚔️ <%= hero.weapon&.name || "None" %></div>
-    <div>🛡️ <%= hero.armor&.name || "None" %></div>
-    <div>💍 <%= hero.accessory&.name || "None" %></div>
+    <div>&#x2694;&#xFE0F; <%= hero.weapon&.name || "None" %></div>
+    <div>&#x1F6E1;&#xFE0F; <%= hero.armor&.name || "None" %></div>
+    <div>&#x1F48D; <%= hero.accessory&.name || "None" %></div>
   </div>
 
   <!-- Inventory -->

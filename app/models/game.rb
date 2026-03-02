@@ -41,5 +41,12 @@ class Game < ApplicationRecord
       partial: "games/header",
       locals: { game: self }
     )
+
+    broadcast_replace_to(
+      self,
+      target: "game_over",
+      partial: "games/game_over_overlay",
+      locals: { game: self }
+    )
   end
 end
