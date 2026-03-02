@@ -2,7 +2,7 @@ module Games
   class Agent
     MODEL = "gpt-5-mini"
     DELAY_BETWEEN_CALLS = 0.5
-    MAX_RETRIES = 3
+    MAX_RETRIES = 5
     MAX_TURNS = 500
     MAX_TEXT_REPLIES = 5
 
@@ -63,12 +63,13 @@ module Games
         break if turns >= MAX_TURNS
         break if game_over?
 
+        messages_snapshot = messages.dup
+
         response = openai.chat(
           parameters: { model: MODEL, messages: messages, tools: tools }
         )
 
         message = response.dig("choices", 0, "message")
-        finish_reason = response.dig("choices", 0, "finish_reason")
 
         if message["tool_calls"].nil? || message["tool_calls"].empty?
           text_replies += 1
@@ -104,13 +105,13 @@ module Games
         retries = 0
       rescue => e
         retries += 1
+        messages = messages_snapshot || messages
         Rails.logger.error("[Games::Agent] Error (attempt #{retries}/#{MAX_RETRIES}): #{e.message}")
         if retries >= MAX_RETRIES
           Rails.logger.error("[Games::Agent] Max retries reached, stopping agent")
           break
         end
-        # sleep(2**retries) unless @delay == 0
-        sleep(1) unless @delay == 0
+        sleep(2**retries) unless @delay == 0
       end
 
       mcp.cleanup
@@ -121,10 +122,17 @@ module Games
     private
 
     def initial_messages
-      [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: "Begin your adventure. Start by looking around." }
-      ]
+      messages = [ { role: "system", content: SYSTEM_PROMPT } ]
+
+      if @game.turn_count > 0
+        stats = Games::StateQuery.check_stats(@game)
+        log = Games::StateQuery.get_game_log(@game, last_n: 20)
+        messages << { role: "user", content: "You are resuming an adventure already in progress. Here is your current state:\n\n#{stats}\n\nRecent game log:\n#{log}\n\nContinue playing. Use your tools to take the next action." }
+      else
+        messages << { role: "user", content: "Begin your adventure. Start by looking around." }
+      end
+
+      messages
     end
 
     def fix_tool_schemas(tools)

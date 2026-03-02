@@ -15,8 +15,8 @@ class McpController < ActionController::API
     MCP::Server.new(
       name: "rails_mcp_server",
       version: "1.0.0",
-      tools: MCP::Tool.descendants,
-      prompts: MCP::Prompt.descendants
+      tools: MCP::Tool.descendants.uniq(&:name),
+      prompts: MCP::Prompt.descendants.uniq(&:name)
     )
   end
 end
