@@ -18,6 +18,10 @@ The project author is an experienced Rails developer and CTO. Write clean, idiom
 - Frontend: Rails views + Turbo Streams + inline SVG
 - Real-time: Turbo Streams via ActionCable
 
+## Frontend testing
+
+Use Playwright MCP for automatic verification of frontend. Save screenshots in tmp/screenshots and review
+
 ## MCP
 
 Whenever you research how MCP works in this project, start by reviewing https://github.com/pstrzalk/mcp-on-rails and how it works. It is a rails template applied to this application. This application uses no-OAuth version.
@@ -539,7 +543,7 @@ After completing a section, check it off and commit.
 
 ### Phase 5: AI Agent
 
-- [ ] **5.1 Gems + AI Agent Loop**
+- [x] **5.1 Gems + AI Agent Loop**
   - Add `ruby-mcp-client` and `ruby-openai` (or equivalent) to Gemfile
   - Agent script/job that: connects MCP client to local MCP server, sends system prompt to OpenAI, loops tool calls until game ends
   - System prompt as defined in the "System Prompt for AI" section
