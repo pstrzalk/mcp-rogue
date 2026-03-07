@@ -34,11 +34,17 @@ module Games
       key = find_key(required_key)
       return "You need a #{required_key} to open this door." unless key
 
-      key.update!(used: true)
-      tile.update!(door_open: true)
+      result = nil
+      ActiveRecord::Base.transaction do
+        key.update!(used: true)
+        tile.update!(door_open: true)
 
-      result = "You use the #{required_key} to open the door. The #{required_key} crumbles to dust."
-      log_action("open_door", result)
+        Games::FogService.call(@game)
+
+        result = "You use the #{required_key} to open the door. The #{required_key} crumbles to dust."
+        log_action("open_door", result)
+        @game.touch
+      end
       result
     end
 

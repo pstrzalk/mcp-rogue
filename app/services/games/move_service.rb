@@ -31,27 +31,30 @@ module Games
       return "A solid wall blocks your path." if tile.wall?
       return "A closed door blocks your path. You need to open it first." if tile.door? && !tile.door_open?
 
-      @hero.update!(x: target_x, y: target_y)
-      advance_turn
+      result = nil
+      ActiveRecord::Base.transaction do
+        @hero.update!(x: target_x, y: target_y)
+        advance_turn
 
-      result = "You move #{@direction} to (#{target_x}, #{target_y})."
+        result = "You move #{@direction} to (#{target_x}, #{target_y})."
 
-      # Check for monster
-      monster = @game.monsters.alive.find_by(x: target_x, y: target_y)
-      if monster
-        @hero.update!(in_combat: true, previous_x: target_x - dx, previous_y: target_y - dy)
-        result += " A #{monster.monster_type} blocks your way! Combat begins!"
+        # Check for monster
+        monster = @game.monsters.alive.find_by(x: target_x, y: target_y)
+        if monster
+          @hero.update!(in_combat: true, previous_x: target_x - dx, previous_y: target_y - dy)
+          result += " A #{monster.monster_type} blocks your way! Combat begins!"
+        end
+
+        Games::FogService.call(@game)
+
+        # Check win condition
+        if tile.exit? && @game.monsters.alive.where(monster_type: "Dragon").none?
+          @game.won!
+          result += " You have escaped the dungeon! Victory!"
+        end
+
+        log_action("move_#{@direction}", result)
       end
-
-      Games::FogService.call(@game)
-
-      # Check win condition
-      if tile.exit? && @game.monsters.alive.where(monster_type: "Dragon").none?
-        @game.won!
-        result += " You have escaped the dungeon! Victory!"
-      end
-
-      log_action("move_#{@direction}", result)
       result
     end
 

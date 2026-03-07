@@ -47,10 +47,20 @@ module Games
 
     def line_of_sight_clear?(x0, y0, x1, y1)
       points = bresenham(x0, y0, x1, y1)
+      hero_on_door = find_tile(x0, y0)&.door?
+
       # Check intermediate points (skip start and end)
       points[1...-1].each do |px, py|
         tile = find_tile(px, py)
-        return false if tile.nil? || tile.wall? || (tile.door? && !tile.door_open?)
+        return false if tile.nil?
+
+        # When hero stands in a doorway, adjacent walls (the door frame)
+        # don't block line of sight - you can see past the frame
+        if hero_on_door && tile.wall? && (px - x0).abs <= 1 && (py - y0).abs <= 1
+          next
+        end
+
+        return false if tile.wall? || (tile.door? && !tile.door_open?)
       end
       true
     end
