@@ -26,7 +26,7 @@ module GamesHelper
 
   def tile_fill_color(tile)
     case tile.tile_type
-    when "wall" then "#2d2d2d"
+    when "wall" then "#4a4a60"
     when "floor" then "#4a4a4a"
     when "door" then tile.door_open? ? "#4a4a4a" : "#6b5b3a"
     when "entrance" then "#3a5a3a"
