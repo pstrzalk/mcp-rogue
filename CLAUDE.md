@@ -438,8 +438,9 @@ STRATEGY:
 - Heal at shrines when HP drops below 30%.
 - Don't backtrack or revisit cleared areas unless you need a shrine.
 - Use 'get_game_log' if you lose track of what you've done.
+- If you have a key or scroll that opens an optional area and it's nearby, consider opening it - optional areas often contain powerful gear upgrades worth the detour.
 
-Stay focused. Every move should bring you closer to the exit. Good luck, hero.
+IMPORTANT: Always respond with a tool call. Never reply with just text. Every response must include an action.
 ```
 
 ---
