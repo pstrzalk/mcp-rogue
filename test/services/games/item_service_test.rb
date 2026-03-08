@@ -146,8 +146,8 @@ class Games::ItemServiceTest < ActiveSupport::TestCase
     result = Games::ItemService.use_item(@game, "Health Potion")
     @hero.reload
 
-    # Healed 30 but Rat hits for max(4-5,1) = 1 damage -> 50 + 30 - 1 = 79
-    assert_equal 79, @hero.hp
+    # Healed 30 but Rat hits for max(7-3,1) = 4 damage -> 50 + 30 - 4 = 76
+    assert_equal 76, @hero.hp
     assert_includes result, "Rat hits"
   end
 

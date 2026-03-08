@@ -67,14 +67,14 @@ Base stats at Level 1:
 |------|-------|
 | HP / Max HP | 100 / 100 |
 | ATK | 10 |
-| Defense | 5 |
+| Defense | 3 |
 | Level | 1 |
 | XP | 0 |
 
 Equipment slots: `weapon`, `armor`, `accessory`
 Inventory: max 6 slots (keys, potions, scrolls)
 
-Leveling: every 50 XP = level up. Per level: Max HP +20, HP restored to max, ATK +2, Defense +1.
+Leveling: every 50 XP = level up. Per level: Max HP +15, HP restored to max, ATK +2, Defense +1.
 
 ### Items
 
@@ -113,13 +113,13 @@ Stationary (don't move). Each is a unique instance. Dead = removed permanently.
 
 | Monster | HP | ATK | Defense | XP | Drop | Zone | Count |
 |---------|----|-----|--------|----|------|------|-------|
-| Rat | 15 | 4 | 1 | 10 | - | 1 | 3 |
-| Skeleton | 30 | 8 | 3 | 25 | Leather Armor (50%) | 1 | 2 |
-| Goblin | 25 | 10 | 4 | 30 | Health Potion (40%) | 2 | 3 |
-| Dark Knight | 50 | 15 | 8 | 60 | - | 3 | 2 |
-| Fire Elemental | 40 | 18 | 5 | 50 | Fire Scroll (100%) | 3 | 1 |
-| Shadow Wraith | 45 | 14 | 10 | 55 | Shadow Rune (100%) | 3 | 1 |
-| Dragon (Boss) | 120 | 25 | 12 | 200 | - | Boss | 1 |
+| Rat | 15 | 7 | 1 | 10 | - | 1 | 3 |
+| Skeleton | 30 | 12 | 3 | 25 | Leather Armor (50%) | 1 | 2 |
+| Goblin | 25 | 14 | 4 | 30 | Health Potion (40%) | 2 | 3 |
+| Dark Knight | 50 | 20 | 8 | 60 | - | 3 | 2 |
+| Fire Elemental | 40 | 22 | 5 | 50 | Fire Scroll (100%) | 3 | 1 |
+| Shadow Wraith | 45 | 18 | 10 | 55 | Shadow Rune (100%) | 3 | 1 |
+| Dragon (Boss) | 150 | 35 | 12 | 200 | - | Boss | 1 |
 
 ### Combat System
 
@@ -249,32 +249,32 @@ Critical path + Fire Elemental (Fire Scroll) -> Fire Seal -> Side area (Flame Sw
 
 ## Combat Balance (verified math)
 
-### Zone 1: Hero (ATK 13, Defense 5) with Rusty Sword
+### Zone 1: Hero (ATK 13, Defense 3) with Rusty Sword
 
-- vs Rat (HP 15, ATK 4, Defense 1): 12 dmg/hit, 2 hits to kill. Takes 1 HP total.
-- vs Skeleton (HP 30, ATK 8, Defense 3): 10 dmg/hit, 3 hits to kill. Takes 6 HP total.
-- Zone total: ~11 HP lost, 80 XP -> Level 2 (HP 120, ATK 12, Defense 6)
+- vs Rat (HP 15, ATK 7, Defense 1): 12 dmg/hit, 2 hits to kill. Takes 4 HP per fight.
+- vs Skeleton (HP 30, ATK 12, Defense 3): 10 dmg/hit, 3 hits to kill. Takes 18 HP per fight.
+- Zone total: ~48 HP lost, 80 XP -> Level 2 (HP 115, ATK 14, Defense 4)
 
-### Zone 2: Hero Lv2 (ATK 15, Defense 9) with Rusty Sword + Leather Armor
+### Zone 2: Hero Lv2 (ATK 17, Defense 7) with Rusty Sword + Leather Armor
 
-- vs Goblin (HP 25, ATK 10, Defense 4): 11 dmg/hit, 3 hits to kill. Takes 2 HP total.
-- Zone total: ~6 HP lost, +90 XP = 170 -> Level 3 (HP 140, ATK 14, Defense 7). Gets Steel Blade.
+- vs Goblin (HP 25, ATK 14, Defense 4): 13 dmg/hit, 2 hits to kill. Takes 7 HP per fight.
+- Zone total: ~21 HP lost, +90 XP = 170 -> Level 4 (HP 145, ATK 18, Defense 6). Gets Steel Blade.
 
-### Zone 3: Hero Lv3 (ATK 22, Defense 14) with Steel Blade + Chain Mail
+### Zone 3: Hero Lv4 (ATK 26, Defense 13) with Steel Blade + Chain Mail
 
-- vs Dark Knight (HP 50, ATK 15, Defense 8): 14 dmg/hit, 4 hits. Takes 3 HP.
-- vs Fire Elemental (HP 40, ATK 18, Defense 5): 17 dmg/hit, 3 hits. Takes 8 HP.
-- vs Shadow Wraith (HP 45, ATK 14, Defense 10): 12 dmg/hit, 4 hits. Takes 3 HP.
-- Zone total: ~29 HP lost, +225 XP = 395 -> Level 5 (HP 180, ATK 18, Defense 9)
+- vs Dark Knight (HP 50, ATK 20, Defense 8): 18 dmg/hit, 3 hits. Takes 14 HP.
+- vs Fire Elemental (HP 40, ATK 22, Defense 5): 21 dmg/hit, 2 hits. Takes 9 HP.
+- vs Shadow Wraith (HP 45, ATK 18, Defense 10): 16 dmg/hit, 3 hits. Takes 10 HP.
+- Zone total: ~61 HP lost, +225 XP = 395 -> Level 8 (HP 205, ATK 26, Defense 10)
 
-### Boss: Hero Lv5 (ATK 26, Defense 16) with Steel Blade + Chain Mail
+### Boss: Hero Lv8 (ATK 34, Defense 17) with Steel Blade + Chain Mail
 
-- vs Dragon (HP 120, ATK 25, Defense 12): 14 dmg/hit, 9 hits. Takes 72 HP.
-- Hero has 180 HP. Wins with 108 HP to spare.
+- vs Dragon (HP 150, ATK 35, Defense 12): 22 dmg/hit, 7 hits. Takes 108 HP.
+- Hero has 205 HP. Wins with 97 HP remaining.
 
-### Boss (optimal): Hero Lv5 (ATK 35, Defense 16) with Flame Sword + Chain Mail + Ring
+### Boss (optimal): Hero Lv8 (ATK 43, Defense 17) with Flame Sword + Chain Mail + Ring
 
-- vs Dragon: 23 dmg/hit, 6 hits. Takes 45 HP. Dominant victory.
+- vs Dragon: 31 dmg/hit, 5 hits. Takes 72 HP. Clear victory with gear advantage.
 
 ---
 

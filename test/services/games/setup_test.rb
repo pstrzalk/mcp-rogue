@@ -59,7 +59,7 @@ class Games::SetupTest < ActiveSupport::TestCase
     assert_equal 100, hero.hp
     assert_equal 100, hero.max_hp
     assert_equal 10, hero.base_atk
-    assert_equal 5, hero.base_defense
+    assert_equal 3, hero.base_defense
     assert_equal 1, hero.level
     assert_equal 0, hero.xp
     assert_not hero.in_combat?
@@ -96,13 +96,13 @@ class Games::SetupTest < ActiveSupport::TestCase
     game = Games::Setup.call
     rat = game.monsters.find_by(monster_type: "Rat")
     assert_equal 15, rat.hp
-    assert_equal 4, rat.atk
+    assert_equal 7, rat.atk
     assert_equal 1, rat.defense
     assert_equal 10, rat.xp_reward
 
     dragon = game.monsters.find_by(monster_type: "Dragon")
-    assert_equal 120, dragon.hp
-    assert_equal 25, dragon.atk
+    assert_equal 150, dragon.hp
+    assert_equal 35, dragon.atk
     assert_equal 12, dragon.defense
     assert_equal 200, dragon.xp_reward
   end

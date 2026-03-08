@@ -40,8 +40,8 @@ class Games::CombatServiceTest < ActiveSupport::TestCase
     Games::CombatService.attack(@game)
     @hero.reload
 
-    # Skeleton ATK 8 - Hero defense 5 = 3 damage
-    assert_equal initial_hp - 3, @hero.hp
+    # Skeleton ATK 12 - Hero defense 3 = 9 damage
+    assert_equal initial_hp - 9, @hero.hp
   end
 
   test "monster death grants XP" do
@@ -63,10 +63,10 @@ class Games::CombatServiceTest < ActiveSupport::TestCase
     @hero.reload
 
     assert_equal 2, @hero.level
-    assert_equal 120, @hero.max_hp
-    assert_equal 120, @hero.hp  # HP restored to new max
+    assert_equal 115, @hero.max_hp
+    assert_equal 115, @hero.hp  # HP restored to new max
     assert_equal 12, @hero.base_atk  # +2
-    assert_equal 6, @hero.base_defense  # +1
+    assert_equal 4, @hero.base_defense  # +1
   end
 
   test "drops roll with 100% chance" do

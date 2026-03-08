@@ -110,7 +110,7 @@ module Games
 
       while @hero.xp >= @hero.level * 50
         @hero.level += 1
-        @hero.max_hp += 20
+        @hero.max_hp += 15
         @hero.hp = @hero.max_hp
         @hero.base_atk += 2
         @hero.base_defense += 1

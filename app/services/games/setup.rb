@@ -25,17 +25,17 @@ module Games
     }.freeze
 
     MONSTER_CHARS = {
-      "r" => { monster_type: "Rat", hp: 15, atk: 4, defense: 1, xp_reward: 10 },
-      "s" => { monster_type: "Skeleton", hp: 30, atk: 8, defense: 3, xp_reward: 25,
+      "r" => { monster_type: "Rat", hp: 15, atk: 7, defense: 1, xp_reward: 10 },
+      "s" => { monster_type: "Skeleton", hp: 30, atk: 12, defense: 3, xp_reward: 25,
                drop_item: "Leather Armor", drop_chance: 0.5 },
-      "g" => { monster_type: "Goblin", hp: 25, atk: 10, defense: 4, xp_reward: 30,
+      "g" => { monster_type: "Goblin", hp: 25, atk: 14, defense: 4, xp_reward: 30,
                drop_item: "Health Potion", drop_chance: 0.4 },
-      "k" => { monster_type: "Dark Knight", hp: 50, atk: 15, defense: 8, xp_reward: 60 },
-      "f" => { monster_type: "Fire Elemental", hp: 40, atk: 18, defense: 5, xp_reward: 50,
+      "k" => { monster_type: "Dark Knight", hp: 50, atk: 20, defense: 8, xp_reward: 60 },
+      "f" => { monster_type: "Fire Elemental", hp: 40, atk: 22, defense: 5, xp_reward: 50,
                drop_item: "Fire Scroll", drop_chance: 1.0 },
-      "w" => { monster_type: "Shadow Wraith", hp: 45, atk: 14, defense: 10, xp_reward: 55,
+      "w" => { monster_type: "Shadow Wraith", hp: 45, atk: 18, defense: 10, xp_reward: 55,
                drop_item: "Shadow Rune", drop_chance: 1.0 },
-      "B" => { monster_type: "Dragon", hp: 120, atk: 25, defense: 12, xp_reward: 200 }
+      "B" => { monster_type: "Dragon", hp: 150, atk: 35, defense: 12, xp_reward: 200 }
     }.freeze
 
     ITEM_CHARS = {
@@ -82,7 +82,7 @@ module Games
     end
 
     def create_hero(game)
-      game.create_hero!(x: 1, y: 14, hp: 100, max_hp: 100, base_atk: 10, base_defense: 5, level: 1, xp: 0)
+      game.create_hero!(x: 1, y: 14, hp: 100, max_hp: 100, base_atk: 10, base_defense: 3, level: 1, xp: 0)
     end
   end
 end

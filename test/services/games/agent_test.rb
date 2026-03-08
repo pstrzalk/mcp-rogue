@@ -203,7 +203,7 @@ class Games::AgentTest < ActiveSupport::TestCase
     assert_equal 1, hero["level"]
     assert_equal 0, hero["xp"]
     assert_equal 10, hero["base_atk"]
-    assert_equal 5, hero["base_defense"]
+    assert_equal 3, hero["base_defense"]
     assert_not hero["in_combat"]
     assert_includes state.keys, "inventory"
     assert_includes state.keys, "turn_count"
