@@ -11,74 +11,108 @@
     equipped_ids = [hero.weapon_id, hero.armor_id, hero.accessory_id].compact
     inventory = game.items.where(picked_up: true, used: false)
     inventory = inventory.where.not(id: equipped_ids) if equipped_ids.any?
+    inventory_items = inventory.to_a
   %>
 
-  <!-- Top row: Level + HP bar -->
-  <div class="flex items-center gap-4 mb-3">
-    <div class="text-2xl font-bold shrink-0 <%= 'text-yellow-300' if level_up %>"
-         <%= 'style="animation: stat-highlight 1.5s ease-out;"'.html_safe if level_up %>>
+  <!-- Row 1: Level + ATK + DEF -->
+  <div class="flex items-center justify-between mb-2">
+    <span class="text-5xl font-black tracking-tight <%= level_up ? 'text-yellow-300' : 'text-white' %>"
+          <%= 'style="animation: stat-highlight 1.5s ease-out;"'.html_safe if level_up %>>
       Lv.<%= hero.level %>
-    </div>
-    <div class="flex-1">
-      <div class="flex justify-between text-lg font-bold mb-1">
-        <span class="text-red-400">HP</span>
-        <span><%= hero.hp %>/<%= hero.max_hp %></span>
-      </div>
-      <div class="w-full bg-gray-700 rounded-full h-5">
-        <div class="<%= hp_bar_color(hero) %> h-5 rounded-full transition-all" style="width: <%= hp_bar_percentage(hero) %>%"></div>
-      </div>
-    </div>
-  </div>
+    </span>
 
-  <!-- Second row: ATK, DEF, XP bar, combat status -->
-  <div class="flex items-center gap-6 mb-3">
-    <div class="text-xl">
-      <span class="text-gray-500">ATK</span>
-      <span class="text-red-400 font-bold text-2xl"><%= total_atk %></span>
-      <% if hero.strength_buff_turns > 0 %>
-        <span class="text-yellow-400 text-sm">+3</span>
+    <div class="flex items-center gap-6">
+      <div class="flex items-center gap-2">
+        <svg class="w-10 h-10 text-red-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M5 12V7a2 2 0 012-2h0a2 2 0 012 2v3h1V5.5a2 2 0 012-2h0a2 2 0 012 2V10h1V6a2 2 0 012-2h0a2 2 0 012 2v4h1V8a2 2 0 012-2h0a2 2 0 012 2v6c0 3.3-2.7 6-6 6H11c-2.2 0-4.2-1.2-5.2-3.1L4 12h1z"/>
+        </svg>
+        <span class="text-red-400 font-black text-5xl"><%= total_atk %></span>
+        <% if hero.strength_buff_turns > 0 %>
+          <span class="text-yellow-300 text-3xl font-black animate-pulse">+3</span>
+        <% end %>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <svg class="w-10 h-10 text-blue-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L6 4v2l-2 1v5l2 3 2 2.5L12 22l4-4.5 2-2.5 2-3V7l-2-1V4l-6-2zm0 2.5l4 1.3V8h-8V5.8l4-1.3zM6.5 10h11v2.5l-1.5 2.3-1.5 1.9L12 19.5l-2.5-2.8-1.5-1.9L6.5 12.5V10z"/>
+        </svg>
+        <span class="text-blue-400 font-black text-5xl"><%= total_def %></span>
+      </div>
+
+      <% if hero.in_combat? %>
+        <span class="text-red-500 font-black text-5xl uppercase animate-pulse">COMBAT</span>
       <% end %>
     </div>
-    <div class="text-xl">
-      <span class="text-gray-500">DEF</span>
-      <span class="text-blue-400 font-bold text-2xl"><%= total_def %></span>
-    </div>
-    <div class="flex-1 flex items-center gap-2">
-      <span class="text-purple-400 text-sm font-bold">XP</span>
-      <div class="flex-1 bg-gray-700 rounded-full h-2">
-        <div class="bg-purple-500 h-2 rounded-full transition-all"
-             style="width: <%= xp_bar_percentage(hero) %>%; animation: xp-fill 0.5s ease-out;"></div>
-      </div>
-    </div>
-    <% if hero.in_combat? %>
-      <div class="text-red-400 font-bold text-lg animate-pulse">COMBAT</div>
-    <% end %>
   </div>
 
-  <!-- Third row: Equipment (3 big emojis) + Inventory (up to 6 emojis) + Shrine -->
-  <div class="flex items-stretch gap-4 min-w-0">
-    <div class="shrink-0">
-      <div class="text-lg text-gray-400 font-bold mb-1">Equipped</div>
-      <div class="flex gap-2 bg-gray-700/60 rounded-lg px-3 py-1">
-        <span class="w-14 h-14 rounded-lg flex items-center justify-center <%= hero.weapon ? 'text-5xl' : 'bg-gray-600/30 border border-gray-600/50' %>"><%= '⚔️' if hero.weapon %></span>
-        <span class="w-14 h-14 rounded-lg flex items-center justify-center <%= hero.armor ? 'text-5xl' : 'bg-gray-600/30 border border-gray-600/50' %>"><%= '🛡️' if hero.armor %></span>
-        <span class="w-14 h-14 rounded-lg flex items-center justify-center <%= hero.accessory ? 'text-5xl' : 'bg-gray-600/30 border border-gray-600/50' %>"><%= '💍' if hero.accessory %></span>
+  <!-- Row 2: HP -->
+  <div class="flex items-center gap-3 mb-2">
+    <svg class="w-10 h-10 text-red-500 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+    </svg>
+    <div class="flex-1">
+      <div class="w-full bg-gray-700 rounded-full h-9 relative overflow-hidden">
+        <div class="<%= hp_bar_color(hero) %> h-9 rounded-full transition-all duration-500" style="width: <%= hp_bar_percentage(hero) %>%"></div>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <span class="text-xl font-black text-white drop-shadow-[0_1px_3px_rgba(0,0,0,1)]"><%= hero.hp %> / <%= hero.max_hp %></span>
+        </div>
       </div>
     </div>
-    <div class="w-px bg-gray-600"></div>
-    <div class="min-w-0">
-      <div class="text-lg text-gray-400 font-bold mb-1">Inventory</div>
-      <div class="flex gap-2 rounded-lg px-3 py-1">
-        <% inventory.each do |item| %>
-          <span class="w-14 h-14 rounded-lg flex items-center justify-center text-5xl"><%= item_emoji(item) %></span>
+  </div>
+
+  <!-- Row 3: XP -->
+  <div class="flex items-center gap-3 mb-3">
+    <span class="text-purple-300 text-3xl font-black shrink-0">XP</span>
+    <div class="flex-1">
+      <div class="w-full bg-gray-700 rounded-full h-7 relative overflow-hidden">
+        <div class="bg-purple-500 h-7 rounded-full transition-all"
+             style="width: <%= xp_bar_percentage(hero) %>%; animation: xp-fill 0.5s ease-out;"></div>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <span class="text-lg font-black text-white drop-shadow-[0_1px_3px_rgba(0,0,0,1)]"><%= hero.xp % 50 %> / 50</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 4: Equipment (left) + Inventory (right) -->
+  <div class="flex gap-3">
+    <!-- Equipment: 3 vertical slots -->
+    <div class="flex gap-2 shrink-0">
+      <% [[hero.weapon, "WPN"], [hero.armor, "ARM"], [hero.accessory, "ACC"]].each do |eq_item, label| %>
+        <div class="w-20 h-20 rounded-lg flex items-center justify-center <%= eq_item ? 'bg-gray-700/60 border-2 border-gray-500/60' : 'bg-gray-700/20 border-2 border-gray-600/50' %>">
+          <% if eq_item %>
+            <span class="text-5xl leading-none"><%= item_emoji(eq_item) %></span>
+          <% else %>
+            <span class="text-gray-300 text-lg font-black"><%= label %></span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="w-px bg-gray-600 self-stretch"></div>
+
+    <!-- Inventory: 2 rows of 3 -->
+    <div class="flex-1">
+      <div class="flex gap-2 mb-2">
+        <% 3.times do |i| %>
+          <% item = inventory_items[i] %>
+          <div class="w-20 h-20 shrink-0 rounded-lg flex items-center justify-center <%= item ? 'bg-gray-700/60 border-2 border-gray-500/60' : 'bg-gray-700/20 border-2 border-gray-600/50' %>">
+            <% if item %>
+              <span class="text-5xl leading-none"><%= item_emoji(item) %></span>
+            <% end %>
+          </div>
         <% end %>
-        <% (inventory.count...6).each do %>
-          <span class="w-14 h-14 rounded-lg bg-gray-600/30 border border-gray-600/50"></span>
+      </div>
+      <div class="flex gap-2">
+        <% 3.times do |i| %>
+          <% item = inventory_items[i + 3] %>
+          <div class="w-20 h-20 shrink-0 rounded-lg flex items-center justify-center <%= item ? 'bg-gray-700/60 border-2 border-gray-500/60' : 'bg-gray-700/20 border-2 border-gray-600/50' %>">
+            <% if item %>
+              <span class="text-5xl leading-none"><%= item_emoji(item) %></span>
+            <% end %>
+          </div>
         <% end %>
       </div>
     </div>
-    <% if game.shrine_cooldown > 0 %>
-      <div class="ml-auto text-gray-500 text-sm">&#x26E9;&#xFE0F; <%= game.shrine_cooldown %></div>
-    <% end %>
   </div>
 </div>
