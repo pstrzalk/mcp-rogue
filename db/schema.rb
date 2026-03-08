@@ -10,7 +10,25 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_01_235527) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_08_165710) do
+  create_table "agent_decisions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "duration_ms"
+    t.text "error"
+    t.integer "game_id", null: false
+    t.json "game_state"
+    t.json "input_messages"
+    t.integer "messages_count"
+    t.json "response_message"
+    t.integer "sequence", null: false
+    t.json "token_usage"
+    t.json "tool_executions"
+    t.integer "turn", null: false
+    t.datetime "updated_at", null: false
+    t.index ["game_id", "sequence"], name: "index_agent_decisions_on_game_id_and_sequence", unique: true
+    t.index ["game_id"], name: "index_agent_decisions_on_game_id"
+  end
+
   create_table "game_logs", force: :cascade do |t|
     t.string "action", null: false
     t.datetime "created_at", null: false
@@ -99,6 +117,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_01_235527) do
     t.index ["game_id"], name: "index_tiles_on_game_id"
   end
 
+  add_foreign_key "agent_decisions", "games"
   add_foreign_key "game_logs", "games"
   add_foreign_key "heroes", "games"
   add_foreign_key "heroes", "items", column: "accessory_id"

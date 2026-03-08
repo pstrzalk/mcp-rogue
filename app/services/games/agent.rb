@@ -71,6 +71,8 @@ module Games
       retries = 0
       turns = 0
       text_replies = 0
+      @decision_sequence = 0
+      previous_messages_length = messages.length
 
       loop do
         break if turns >= MAX_TURNS
@@ -78,17 +80,36 @@ module Games
 
         messages_snapshot = messages.dup
 
+        input_messages = messages[previous_messages_length..]
+        game_state = capture_game_state
+
+        start_time = Process.clock_gettime(Process::CLOCK_MONOTONIC, :millisecond)
+
         response = openai.chat(
           parameters: { model: MODEL, messages: messages, tools: tools }
         )
 
+        duration_ms = Process.clock_gettime(Process::CLOCK_MONOTONIC, :millisecond) - start_time
+
         message = response.dig("choices", 0, "message")
+        token_usage = response["usage"]
 
         if message["tool_calls"].nil? || message["tool_calls"].empty?
           text_replies += 1
+
+          log_decision(
+            input_messages: input_messages,
+            response_message: message,
+            token_usage: token_usage,
+            game_state: game_state,
+            messages_count: messages.length,
+            duration_ms: duration_ms
+          )
+
           break if text_replies >= MAX_TEXT_REPLIES
           messages << { role: "assistant", content: message["content"] || "" }
           messages << { role: "user", content: "Continue playing. Use your tools to take the next action." }
+          previous_messages_length = messages.length
           next
         end
 
@@ -96,11 +117,17 @@ module Games
 
         messages << { role: "assistant", tool_calls: message["tool_calls"] }
 
+        tool_executions = []
+
         message["tool_calls"].each do |tool_call|
           name = tool_call.dig("function", "name")
           args = JSON.parse(tool_call.dig("function", "arguments"))
 
+          tool_start = Process.clock_gettime(Process::CLOCK_MONOTONIC, :millisecond)
           result = mcp.call_tool(name, args)
+          tool_duration = Process.clock_gettime(Process::CLOCK_MONOTONIC, :millisecond) - tool_start
+
+          tool_executions << { name: name, args: args, result: result, duration_ms: tool_duration }
 
           messages << {
             role: "tool",
@@ -115,9 +142,33 @@ module Games
           break if game_over?
         end
 
+        log_decision(
+          input_messages: input_messages,
+          response_message: message,
+          tool_executions: tool_executions,
+          token_usage: token_usage,
+          game_state: game_state,
+          messages_count: messages.length,
+          duration_ms: duration_ms
+        )
+
+        previous_messages_length = messages.length
+
         retries = 0
       rescue => e
         retries += 1
+        duration_ms = if start_time
+          Process.clock_gettime(Process::CLOCK_MONOTONIC, :millisecond) - start_time
+        end
+
+        log_decision(
+          input_messages: input_messages,
+          game_state: game_state,
+          messages_count: messages.length,
+          duration_ms: duration_ms,
+          error: e.message
+        )
+
         messages = messages_snapshot || messages
         Rails.logger.error("[Games::Agent] Error (attempt #{retries}/#{MAX_RETRIES}): #{e.message}")
         if retries >= MAX_RETRIES
@@ -164,6 +215,53 @@ module Games
     def mcp_url
       port = ENV.fetch("PORT", 3000)
       "http://localhost:#{port}/mcp"
+    end
+
+    def capture_game_state
+      hero = @game.hero
+      return unless hero
+
+      inventory_items = @game.items.where(picked_up: true, used: false)
+        .where.not(id: [hero.weapon_id, hero.armor_id, hero.accessory_id].compact)
+
+      {
+        hero: {
+          x: hero.x, y: hero.y, hp: hero.hp, max_hp: hero.max_hp,
+          level: hero.level, xp: hero.xp,
+          base_atk: hero.base_atk, base_defense: hero.base_defense,
+          in_combat: hero.in_combat,
+          weapon: hero.weapon&.name, armor: hero.armor&.name,
+          accessory: hero.accessory&.name,
+          strength_buff_turns: hero.strength_buff_turns
+        },
+        inventory: inventory_items.pluck(:name),
+        turn_count: @game.turn_count,
+        shrine_cooldown: @game.shrine_cooldown
+      }
+    rescue => e
+      Rails.logger.error("[Games::Agent] Failed to capture game state: #{e.message}")
+      nil
+    end
+
+    def log_decision(input_messages: nil, response_message: nil, tool_executions: nil,
+                     token_usage: nil, game_state: nil, messages_count: nil,
+                     duration_ms: nil, error: nil)
+      @decision_sequence += 1
+
+      @game.agent_decisions.create!(
+        sequence: @decision_sequence,
+        turn: @game.turn_count,
+        input_messages: input_messages,
+        response_message: response_message,
+        tool_executions: tool_executions,
+        token_usage: token_usage,
+        game_state: game_state,
+        messages_count: messages_count,
+        duration_ms: duration_ms,
+        error: error
+      )
+    rescue => e
+      Rails.logger.error("[Games::Agent] Failed to log decision ##{@decision_sequence}: #{e.message}")
     end
   end
 end

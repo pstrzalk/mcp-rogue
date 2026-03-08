@@ -92,17 +92,19 @@ class Games::AgentTest < ActiveSupport::TestCase
       tool_call_response([{ id: "call_1", name: "look_around", arguments: "{}" }])
     ]
 
+    fallback = stop_response
     fake_openai = build_openai_client do |**_args|
       call_count += 1
       if call_count == 1
         raise StandardError, "API error"
       else
-        responses.shift
+        responses.shift || fallback
       end
     end
 
+    game = @game
     fake_mcp = build_mcp_client do |name, _args|
-      @game.update!(status: :won)
+      game.update!(status: :won)
       { "content" => [{ "type" => "text", "text" => "Result of #{name}" }] }
     end
 
@@ -110,8 +112,8 @@ class Games::AgentTest < ActiveSupport::TestCase
 
     agent.call
 
-    # 1 error + 1 tool call + 1 game-over check = 3 calls total
-    assert_equal 3, call_count
+    # 1 error + 1 successful tool call, then game_over breaks the loop
+    assert_equal 2, call_count
     @game.reload
     assert_not @game.agent_running?
   end
@@ -132,8 +134,9 @@ class Games::AgentTest < ActiveSupport::TestCase
       { "content" => [{ "type" => "text", "text" => "Result of #{name}" }] }
     end
 
+    fallback = stop_response
     fake_openai = build_openai_client do |**_args|
-      responses.shift
+      responses.shift || fallback
     end
 
     agent = Games::Agent.new(@game, mcp_client: fake_mcp, openai_client: fake_openai, delay: 0)
@@ -146,10 +149,112 @@ class Games::AgentTest < ActiveSupport::TestCase
     assert @game.won?
   end
 
+  test "creates agent_decision records for tool call responses" do
+    tool_calls_made = []
+    responses = [
+      tool_call_response([{ id: "call_1", name: "look_around", arguments: "{}" }])
+    ]
+
+    game = @game
+    fake_mcp = build_mcp_client do |name, args|
+      tool_calls_made << [name, args]
+      game.update!(status: :won)
+      { "content" => [{ "type" => "text", "text" => "Result of #{name}" }] }
+    end
+    fallback = stop_response
+    fake_openai = build_openai_client { |**_args| responses.shift || fallback }
+    agent = Games::Agent.new(@game, mcp_client: fake_mcp, openai_client: fake_openai, delay: 0)
+
+    agent.call
+
+    decisions = @game.agent_decisions.order(:sequence)
+    assert_equal 1, decisions.count
+
+    first = decisions.first
+    assert_equal 1, first.sequence
+    assert_equal 0, first.turn
+    assert_not_nil first.response_message
+    assert_equal 1, first.tool_executions.length
+    assert_equal "look_around", first.tool_executions.first["name"]
+    assert_not_nil first.game_state
+    assert_not_nil first.game_state["hero"]
+    assert_not_nil first.duration_ms
+    assert_nil first.error
+
+    # Token usage from mock
+    assert_equal 100, first.token_usage["prompt_tokens"]
+  end
+
+  test "creates agent_decision record with game_state snapshot" do
+    responses = [
+      tool_call_response([{ id: "call_1", name: "look_around", arguments: "{}" }]),
+      stop_response
+    ]
+
+    agent = build_agent(responses: responses)
+    agent.call
+
+    decision = @game.agent_decisions.first
+    state = decision.game_state
+    hero = state["hero"]
+
+    assert_equal 100, hero["hp"]
+    assert_equal 100, hero["max_hp"]
+    assert_equal 1, hero["level"]
+    assert_equal 0, hero["xp"]
+    assert_equal 10, hero["base_atk"]
+    assert_equal 5, hero["base_defense"]
+    assert_not hero["in_combat"]
+    assert_includes state.keys, "inventory"
+    assert_includes state.keys, "turn_count"
+    assert_includes state.keys, "shrine_cooldown"
+  end
+
+  test "creates agent_decision with error on failure" do
+    call_count = 0
+    fake_openai = build_openai_client do |**_args|
+      call_count += 1
+      raise StandardError, "API error"
+    end
+
+    agent = build_agent_with_clients(openai: fake_openai)
+    agent.call
+
+    decisions = @game.agent_decisions.order(:sequence)
+    assert_equal Games::Agent::MAX_RETRIES, decisions.count
+    decisions.each do |d|
+      assert_equal "API error", d.error
+    end
+  end
+
+  test "agent_decision sequence increments correctly" do
+    call_count = 0
+    responses = [
+      tool_call_response([{ id: "call_1", name: "look_around", arguments: "{}" }]),
+      tool_call_response([{ id: "call_2", name: "check_stats", arguments: "{}" }])
+    ]
+
+    game = @game
+    fake_mcp = build_mcp_client do |name, _args|
+      call_count += 1
+      game.update!(status: :won) if call_count >= 2
+      { "content" => [{ "type" => "text", "text" => "Result of #{name}" }] }
+    end
+    fallback = stop_response
+    fake_openai = build_openai_client { |**_args| responses.shift || fallback }
+    agent = Games::Agent.new(@game, mcp_client: fake_mcp, openai_client: fake_openai, delay: 0)
+
+    agent.call
+
+    sequences = @game.agent_decisions.order(:sequence).pluck(:sequence)
+    assert_equal [1, 2], sequences
+  end
+
   private
 
   def build_agent(responses:, tool_calls_made: [])
-    fake_openai = build_openai_client { |**_args| responses.shift }
+    fallback = stop_response
+    fake_openai = build_openai_client { |**_args| responses.shift || fallback }
     fake_mcp = build_mcp_client do |name, args|
       tool_calls_made << [name, args]
       { "content" => [{ "type" => "text", "text" => "Result of #{name}" }] }
@@ -199,7 +304,8 @@ class Games::AgentTest < ActiveSupport::TestCase
           }
         },
         "finish_reason" => "tool_calls"
-      }]
+      }],
+      "usage" => { "prompt_tokens" => 100, "completion_tokens" => 20, "total_tokens" => 120 }
     }
   end
 
@@ -212,7 +318,9 @@ class Games::AgentTest < ActiveSupport::TestCase
           "tool_calls" => nil
         },
         "finish_reason" => "stop"
-      }]
+      }],
+      "usage" => { "prompt_tokens" => 50, "completion_tokens" => 10, "total_tokens" => 60 }
     }
   end
+
 end

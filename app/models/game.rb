@@ -4,6 +4,7 @@ class Game < ApplicationRecord
   has_many :monsters, dependent: :destroy
   has_many :items, dependent: :destroy
   has_many :game_logs, dependent: :destroy
+  has_many :agent_decisions, dependent: :destroy
 
   enum :status, { in_progress: 0, won: 1, lost: 2 }
 
