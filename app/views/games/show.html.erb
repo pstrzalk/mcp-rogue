@@ -19,6 +19,11 @@
   </div>
 <% else %>
   <div class="text-center mt-20" style="animation: fade-in 1s ease-out;">
+    <% if flash[:notice] %>
+      <div class="mb-6 text-gray-300 text-lg bg-gray-800/60 inline-block px-6 py-2 rounded-lg border border-gray-700/50">
+        <%= flash[:notice] %>
+      </div>
+    <% end %>
     <div class="text-6xl mb-6">&#x1F9D9;</div>
     <h1 class="text-4xl font-bold mb-4" style="text-shadow: 0 0 30px rgba(250, 204, 21, 0.3);">MCP Rogue</h1>
     <p class="mb-2 text-gray-400 text-lg">A dungeon crawler played by AI</p>

@@ -1,6 +1,6 @@
 class GamesController < ApplicationController
   def show
-    @game = Game.in_progress.last || Game.order(updated_at: :desc).first
+    @game = Game.order(updated_at: :desc).first
   end
 
   def create
@@ -30,7 +30,7 @@ class GamesController < ApplicationController
   end
 
   def destroy
-    Game.in_progress.destroy_all
-    redirect_to root_path
+    Game.destroy_all
+    redirect_to root_path, notice: "Game has been reset."
   end
 end
