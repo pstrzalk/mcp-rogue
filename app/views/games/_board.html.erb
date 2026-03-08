@@ -1,4 +1,4 @@
-<div id="game_board"
+<div id="game_board" class="h-full" style="aspect-ratio: 1 / 1;"
      data-controller="game-board"
      data-game-board-last-action-value="<%= last_action_name(game) %>"
      data-game-board-in-combat-value="<%= game.hero.in_combat? %>"
@@ -14,7 +14,8 @@
   items_by_pos = game.items.where(picked_up: false).where.not(x: nil).group_by { |i| [i.x, i.y] }
   hero = game.hero
 %>
-<svg width="<%= board_size %>" height="<%= board_size %>" viewBox="0 0 <%= board_size %> <%= board_size %>" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 <%= board_size %> <%= board_size %>" xmlns="http://www.w3.org/2000/svg"
+     style="width: 100%; height: 100%;">
   <rect width="<%= board_size %>" height="<%= board_size %>" fill="#111" />
   <% (0..15).each do |y| %>
     <% (0..15).each do |x| %>

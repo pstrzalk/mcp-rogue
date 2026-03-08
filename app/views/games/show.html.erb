@@ -1,33 +1,37 @@
 <% if @game %>
   <%= turbo_stream_from @game %>
 
-  <%= render "games/header", game: @game %>
+  <div class="h-screen flex flex-col overflow-hidden">
+    <%= render "games/header", game: @game %>
 
-  <!-- Game Board + Panels -->
-  <div class="flex gap-6">
-    <div class="rounded-lg overflow-hidden shadow-lg shadow-black/50 border border-gray-700/50">
-      <%= render "games/board", game: @game %>
+    <!-- Game Board + Panels -->
+    <div class="flex-1 flex gap-4 p-4 pt-0 min-h-0">
+      <div class="h-full shrink-0 flex items-center justify-center rounded-lg overflow-hidden shadow-lg shadow-black/50 border border-gray-700/50">
+        <%= render "games/board", game: @game %>
+      </div>
+      <div class="flex-1 flex flex-col gap-3 min-w-0">
+        <%= render "games/stats", game: @game %>
+        <%= render "games/game_log", game: @game %>
+      </div>
     </div>
-    <div class="flex flex-col gap-4 w-80">
-      <%= render "games/stats", game: @game %>
-      <%= render "games/game_log", game: @game %>
-    </div>
-  </div>
 
-  <div id="game_over">
-    <%= render "games/game_over_overlay", game: @game %>
+    <div id="game_over">
+      <%= render "games/game_over_overlay", game: @game %>
+    </div>
   </div>
 <% else %>
-  <div class="text-center mt-20" style="animation: fade-in 1s ease-out;">
-    <% if flash[:notice] %>
-      <div class="mb-6 text-gray-300 text-lg bg-gray-800/60 inline-block px-6 py-2 rounded-lg border border-gray-700/50">
-        <%= flash[:notice] %>
-      </div>
-    <% end %>
-    <div class="text-6xl mb-6">&#x1F9D9;</div>
-    <h1 class="text-4xl font-bold mb-4" style="text-shadow: 0 0 30px rgba(250, 204, 21, 0.3);">MCP Rogue</h1>
-    <p class="mb-2 text-gray-400 text-lg">A dungeon crawler played by AI</p>
-    <p class="mb-8 text-gray-500">through Model Context Protocol</p>
-    <%= button_to "Start Game", game_path, method: :post, class: "bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors" %>
+  <div class="container mx-auto px-5 py-4">
+    <div class="text-center mt-20" style="animation: fade-in 1s ease-out;">
+      <% if flash[:notice] %>
+        <div class="mb-6 text-gray-300 text-lg bg-gray-800/60 inline-block px-6 py-2 rounded-lg border border-gray-700/50">
+          <%= flash[:notice] %>
+        </div>
+      <% end %>
+      <div class="text-6xl mb-6">&#x1F9D9;</div>
+      <h1 class="text-4xl font-bold mb-4" style="text-shadow: 0 0 30px rgba(250, 204, 21, 0.3);">MCP Rogue</h1>
+      <p class="mb-2 text-gray-400 text-lg">A dungeon crawler played by AI</p>
+      <p class="mb-8 text-gray-500">through Model Context Protocol</p>
+      <%= button_to "Start Game", game_path, method: :post, class: "bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors" %>
+    </div>
   </div>
 <% end %>
