@@ -65,7 +65,7 @@ module Games
 
     def call
       @game.update!(agent_running: true)
-      mcp = @mcp_client || ::MCPClient.connect(mcp_url)
+      mcp = @mcp_client || ::MCPClient.connect(mcp_url, transport: :http)
       openai = @openai_client || OpenAI::Client.new(access_token: ENV.fetch("OPENAI_API_KEY"))
       tools = fix_tool_schemas(mcp.to_openai_tools)
       messages = initial_messages
