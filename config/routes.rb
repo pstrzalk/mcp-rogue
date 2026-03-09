@@ -7,6 +7,7 @@ options  "/mcp", to: "mcp#handle"
   # Game routes
   resource :game, only: [ :show, :create, :destroy ] do
     post :start_agent, on: :member
+    post :move, on: :member
   end
   root "games#show"
 

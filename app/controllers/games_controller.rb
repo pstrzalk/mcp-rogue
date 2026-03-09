@@ -29,6 +29,14 @@ class GamesController < ApplicationController
     end
   end
 
+  def move
+    @game = Game.in_progress.last
+    if @game
+      Games::MoveService.call(@game, params[:direction])
+    end
+    head :ok
+  end
+
   def destroy
     Game.destroy_all
     redirect_to root_path, notice: "Game has been reset."

@@ -1,7 +1,7 @@
 <% if @game %>
   <%= turbo_stream_from @game %>
 
-  <div class="h-screen flex flex-col overflow-hidden">
+  <div class="h-screen flex flex-col overflow-hidden" data-controller="keyboard">
     <%= render "games/header", game: @game %>
 
     <!-- Game Board + Panels -->
