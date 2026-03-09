@@ -79,7 +79,7 @@ module Games
       lines << "HP: #{@hero.hp}/#{@hero.max_hp}"
       lines << "ATK: #{total_atk} (base #{@hero.base_atk}#{weapon_bonus > 0 ? " + #{weapon_bonus} weapon" : ""}#{accessory_atk > 0 ? " + #{accessory_atk} accessory" : ""}#{strength_buff > 0 ? " + #{strength_buff} buff" : ""})"
       lines << "Defense: #{total_def} (base #{@hero.base_defense}#{armor_bonus > 0 ? " + #{armor_bonus} armor" : ""})"
-      lines << "Level: #{@hero.level} | XP: #{@hero.xp}/#{@hero.level * 50}"
+      lines << "Level: #{@hero.level} | XP: #{@hero.xp}/#{@hero.xp_for_next_level}"
       lines << "Position: (#{@hero.x}, #{@hero.y})#{@hero.in_combat? ? ' [IN COMBAT]' : ''}"
       lines << "Strength buff: #{@hero.strength_buff_turns} turns remaining" if @hero.strength_buff_turns > 0
 

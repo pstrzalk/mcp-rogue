@@ -68,7 +68,7 @@
         <div class="bg-purple-500 h-7 rounded-full transition-all"
              style="width: <%= xp_bar_percentage(hero) %>%; animation: xp-fill 0.5s ease-out;"></div>
         <div class="absolute inset-0 flex items-center justify-center">
-          <span class="text-lg font-black text-white drop-shadow-[0_1px_3px_rgba(0,0,0,1)]"><%= hero.xp % 50 %> / 50</span>
+          <span class="text-lg font-black text-white drop-shadow-[0_1px_3px_rgba(0,0,0,1)]"><%= hero.xp %> / <%= hero.xp_for_next_level %></span>
         </div>
       </div>
     </div>

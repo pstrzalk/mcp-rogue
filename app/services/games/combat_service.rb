@@ -108,7 +108,7 @@ module Games
       @hero.xp += monster.xp_reward
       result += " You gain #{monster.xp_reward} XP!"
 
-      while @hero.xp >= @hero.level * 50
+      while @hero.xp >= @hero.xp_for_next_level
         @hero.level += 1
         @hero.max_hp += 15
         @hero.hp = @hero.max_hp
