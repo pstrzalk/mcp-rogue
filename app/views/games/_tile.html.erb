@@ -1,9 +1,9 @@
 <% fill = tile_fill_color(tile) %>
-<rect x="<%= px %>" y="<%= py %>" width="<%= tile_size %>" height="<%= tile_size %>" fill="<%= fill %>" stroke="#333" stroke-width="0.5" />
+<rect x="<%= px %>" y="<%= py %>" width="<%= tile_size %>" height="<%= tile_size %>" fill="<%= fill %>" stroke="#555" stroke-width="0.5" />
 <% if tile.wall? %>
-  <rect x="<%= px + 2 %>" y="<%= py + 2 %>" width="<%= tile_size - 4 %>" height="<%= tile_size/2 - 3 %>" rx="1" fill="none" stroke="#5e5e78" stroke-width="0.7" />
-  <rect x="<%= px + tile_size/2 - 1 %>" y="<%= py + tile_size/2 + 1 %>" width="<%= tile_size/2 - 1 %>" height="<%= tile_size/2 - 3 %>" rx="1" fill="none" stroke="#5e5e78" stroke-width="0.7" />
-  <rect x="<%= px + 2 %>" y="<%= py + tile_size/2 + 1 %>" width="<%= tile_size/2 - 5 %>" height="<%= tile_size/2 - 3 %>" rx="1" fill="none" stroke="#5e5e78" stroke-width="0.7" />
+  <rect x="<%= px + 2 %>" y="<%= py + 2 %>" width="<%= tile_size - 4 %>" height="<%= tile_size/2 - 3 %>" rx="1" fill="none" stroke="#8888a8" stroke-width="0.7" />
+  <rect x="<%= px + tile_size/2 - 1 %>" y="<%= py + tile_size/2 + 1 %>" width="<%= tile_size/2 - 1 %>" height="<%= tile_size/2 - 3 %>" rx="1" fill="none" stroke="#8888a8" stroke-width="0.7" />
+  <rect x="<%= px + 2 %>" y="<%= py + tile_size/2 + 1 %>" width="<%= tile_size/2 - 5 %>" height="<%= tile_size/2 - 3 %>" rx="1" fill="none" stroke="#8888a8" stroke-width="0.7" />
 <% end %>
 <% unless local_assigns[:hide_emoji] %>
   <% emoji = tile_emoji(tile) %>

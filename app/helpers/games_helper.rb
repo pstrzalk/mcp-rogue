@@ -26,13 +26,13 @@ module GamesHelper
 
   def tile_fill_color(tile)
     case tile.tile_type
-    when "wall" then "#4a4a60"
-    when "floor" then "#4a4a4a"
-    when "door" then tile.door_open? ? "#4a4a4a" : "#6b5b3a"
-    when "entrance" then "#3a5a3a"
-    when "exit" then "#5a3a3a"
-    when "shrine" then "#3a3a5a"
-    else "#4a4a4a"
+    when "wall" then "#6e6e8a"
+    when "floor" then "#7a7a7a"
+    when "door" then tile.door_open? ? "#7a7a7a" : "#a08a5a"
+    when "entrance" then "#5a8a5a"
+    when "exit" then "#8a5a5a"
+    when "shrine" then "#5a5a8a"
+    else "#7a7a7a"
     end
   end
 
@@ -109,7 +109,11 @@ module GamesHelper
   end
 
   def xp_bar_percentage(hero)
-    xp_in_level = hero.xp % 50
-    (xp_in_level.to_f / 50 * 100).round
+    current_threshold = hero.xp_for_current_level
+    next_threshold = hero.xp_for_next_level
+    range = next_threshold - current_threshold
+    return 0 if range.zero?
+    progress = hero.xp - current_threshold
+    (progress.to_f / range * 100).round.clamp(0, 100)
   end
 end

@@ -16,7 +16,7 @@
 %>
 <svg viewBox="0 0 <%= board_size %> <%= board_size %>" xmlns="http://www.w3.org/2000/svg"
      style="width: 100%; height: 100%;">
-  <rect width="<%= board_size %>" height="<%= board_size %>" fill="#111" />
+  <rect width="<%= board_size %>" height="<%= board_size %>" fill="#1a1a1a" />
   <% (0..15).each do |y| %>
     <% (0..15).each do |x| %>
       <% tile = tiles_by_pos[[x, y]] %>
@@ -25,10 +25,19 @@
       <% py = y * tile_size %>
 
       <% if tile.hidden? %>
-        <rect x="<%= px %>" y="<%= py %>" width="<%= tile_size %>" height="<%= tile_size %>" fill="#111" />
+        <rect x="<%= px %>" y="<%= py %>" width="<%= tile_size %>" height="<%= tile_size %>" fill="#1a1a1a" />
       <% elsif tile.explored? %>
-        <g opacity="0.4">
+        <g opacity="0.6">
           <%= render "games/tile", tile: tile, px: px, py: py, tile_size: tile_size %>
+          <% if tile.shrine? && game.shrine_cooldown == 0 %>
+            <circle cx="<%= px + tile_size/2 %>" cy="<%= py + tile_size/2 %>" r="14"
+                    fill="#818cf8" opacity="0.3" />
+          <% end %>
+          <% if monsters_by_pos[[x, y]] %>
+            <text x="<%= px + tile_size/2 %>" y="<%= py + tile_size/2 + 7 %>" text-anchor="middle" font-size="24"><%= monster_emoji(monsters_by_pos[[x, y]].monster_type) %></text>
+          <% elsif items_by_pos[[x, y]] %>
+            <text x="<%= px + tile_size/2 %>" y="<%= py + tile_size/2 + 7 %>" text-anchor="middle" font-size="24"><%= item_emoji(items_by_pos[[x, y]].first) %></text>
+          <% end %>
         </g>
       <% else %>
         <% is_hero_tile = hero.x == x && hero.y == y %>
@@ -61,7 +70,7 @@
   <defs>
     <radialGradient id="vignette">
       <stop offset="60%" stop-color="transparent" />
-      <stop offset="100%" stop-color="rgba(0,0,0,0.4)" />
+      <stop offset="100%" stop-color="rgba(0,0,0,0.15)" />
     </radialGradient>
   </defs>
   <rect width="<%= board_size %>" height="<%= board_size %>" fill="url(#vignette)" pointer-events="none" />
