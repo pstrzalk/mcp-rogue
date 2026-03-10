@@ -56,7 +56,7 @@
                   style="animation: hero-pulse 1.5s ease-in-out infinite;" />
           <text x="<%= px + tile_size/2 %>" y="<%= py + tile_size/2 + 7 %>"
                 text-anchor="middle" font-size="26"
-                style="animation: bounce-in 0.3s ease-out;">&#x1F9D9;</text>
+                style="animation: bounce-in 0.3s ease-out; transform-box: fill-box; transform-origin: center;">&#x1F9D9;</text>
         <% elsif monsters_by_pos[[x, y]] %>
           <text x="<%= px + tile_size/2 %>" y="<%= py + tile_size/2 + 7 %>" text-anchor="middle" font-size="24"><%= monster_emoji(monsters_by_pos[[x, y]].monster_type) %></text>
         <% elsif items_by_pos[[x, y]] %>
