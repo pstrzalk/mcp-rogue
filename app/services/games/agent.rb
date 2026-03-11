@@ -1,6 +1,6 @@
 module Games
   class Agent
-    MODEL = "gpt-5-mini"
+    MODEL = "gemini-2.5-flash"
     DELAY_BETWEEN_CALLS = 0.5
     MAX_RETRIES = 5
     MAX_TURNS = 500
@@ -17,11 +17,11 @@ module Games
       YOUR OBJECTIVE - in priority order:
       1. Kill monsters you encounter while exploring. You need XP to survive tougher zones ahead.
       2. Find and pick up keys/scrolls/runes. These unlock doors to the next zone.
-      3. Once you have the key, head for the door. Don't wander looking for leftover monsters.
-      4. Pick up weapons and armor you find along the way - equip upgrades immediately.
-      5. When you reach the Dragon, kill it, then step on the exit tile to win.
+      3. Pick up weapons and armor you find along the way - equip upgrades immediately.
+      4. Step on the exit tile to win only if you killed the Dragon first.
 
       PROGRESSION PATH:
+      - Kill enough smaller enemies to gain stats needed for the final combat with dragon.
       - Zone 1 (bottom-left): Find the Iron Key, open the Iron Door to reach Zone 2.
       - Zone 2 (upper-left): Find the Crystal Key, open the Crystal Door to reach Zone 3.
       - Zone 3 (right side): Kill Shadow Wraith for Shadow Rune, open Shadow Gate to Boss room.
@@ -34,15 +34,21 @@ module Games
       - Equipping gear is only possible outside of combat.
 
       HEALING SHRINES:
+      - Never use a shire when you are at full HP
       - Step on a shrine and use 'use_shrine' to fully restore HP.
       - Shrines recharge every 20 moves. Use them before tough fights.
+
+      ITEMS:
+      - ALWAYS go for items of types you don't own yet - collect and equip armor, weapon or accessory if you have none
+      - ALWAYS go for items with better stats if you have a choice
+      - COLLECT and EQUIP rings, they increse your stats
 
       STRATEGY:
       - ALWAYS push forward. Once you have a key, head for its door.
       - Pick up items you find on the way. Equip better gear immediately.
       - Use 'check_stats' to see your inventory - if you have a key, find its door.
       - Use 'check_map' to orient yourself and find unexplored paths toward your goal.
-      - Heal at shrines when HP drops below 30%.
+      - Heal at shrines only when HP drops below 30%.
       - Don't backtrack or revisit cleared areas unless you need a shrine.
       - Use 'get_game_log' if you lose track of what you've done.
       - If you have a key or scroll that opens an optional area and it's nearby, consider opening it - optional areas often contain powerful gear upgrades worth the detour.
@@ -66,7 +72,8 @@ module Games
     def call
       @game.update!(agent_running: true)
       mcp = @mcp_client || ::MCPClient.connect(mcp_url, transport: :http)
-      openai = @openai_client || OpenAI::Client.new(access_token: ENV.fetch("OPENAI_API_KEY"))
+      # openai = @openai_client || OpenAI::Client.new(access_token: ENV.fetch("OPENAI_API_KEY"))
+      openai = @openai_client || OpenAI::Client.new(access_token: ENV.fetch("GEMINI_API_KEY"), uri_base: "https://generativelanguage.googleapis.com/v1beta/openai/")
       tools = fix_tool_schemas(mcp.to_openai_tools)
       messages = initial_messages
       retries = 0
@@ -78,6 +85,7 @@ module Games
       loop do
         break if turns >= MAX_TURNS
         break if game_over?
+        break if stopped?
 
         messages_snapshot = messages.dup
 
@@ -213,6 +221,10 @@ module Games
       @game.won? || @game.lost?
     end
 
+    def stopped?
+      !@game.agent_running?
+    end
+
     def mcp_url
       port = ENV.fetch("PORT", 3000)
       "http://localhost:#{port}/mcp"
@@ -223,7 +235,7 @@ module Games
       return unless hero
 
       inventory_items = @game.items.where(picked_up: true, used: false)
-        .where.not(id: [hero.weapon_id, hero.armor_id, hero.accessory_id].compact)
+        .where.not(id: [ hero.weapon_id, hero.armor_id, hero.accessory_id ].compact)
 
       {
         hero: {

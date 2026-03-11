@@ -8,12 +8,29 @@
       <span class="text-red-400 font-bold">Defeated...</span>
     <% end %>
     <% if game.agent_running? %>
-      <span class="text-purple-400 text-sm animate-pulse">AI Playing...</span>
+      <% seconds_since_update = (Time.current - game.updated_at).to_i %>
+      <% alive = seconds_since_update < 30 %>
+      <% if alive %>
+        <span class="inline-flex items-center gap-1.5 text-purple-400 text-sm animate-pulse">
+          <span class="w-2 h-2 bg-purple-400 rounded-full"></span>
+          AI Playing...
+        </span>
+      <% else %>
+        <span class="inline-flex items-center gap-1.5 text-yellow-400 text-sm">
+          <span class="w-2 h-2 bg-yellow-400 rounded-full"></span>
+          AI Stalled (<%= seconds_since_update %>s ago)
+        </span>
+      <% end %>
     <% end %>
   </div>
   <div class="flex gap-2 items-center">
-    <% if game.in_progress? && !game.agent_running? %>
-      <%= button_to "Start AI", start_agent_game_path, method: :post, class: "bg-purple-600 hover:bg-purple-700 text-white font-bold py-1 px-3 rounded text-sm" %>
+    <% if game.in_progress? %>
+      <% if game.agent_running? %>
+        <%= button_to "Restart AI", restart_agent_game_path, method: :post, class: "bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-1 px-3 rounded text-sm" %>
+        <%= button_to "Stop AI", stop_agent_game_path, method: :post, class: "bg-red-600 hover:bg-red-700 text-white font-bold py-1 px-3 rounded text-sm" %>
+      <% else %>
+        <%= button_to "Start AI", start_agent_game_path, method: :post, class: "bg-purple-600 hover:bg-purple-700 text-white font-bold py-1 px-3 rounded text-sm" %>
+      <% end %>
     <% end %>
     <%= button_to "New Game", game_path, method: :post, class: "bg-green-600 hover:bg-green-700 text-white font-bold py-1 px-3 rounded text-sm" %>
     <%= button_to "Reset", game_path, method: :delete, class: "bg-red-600 hover:bg-red-700 text-white font-bold py-1 px-3 rounded text-sm", data: { turbo_confirm: "Reset the current game?" } %>
