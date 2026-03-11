@@ -28,8 +28,15 @@ module Games
 
       tile = @game.tiles.find_by(x: target_x, y: target_y)
       return "You can't move there - it's out of bounds." unless tile
-      return "A solid wall blocks your path." if tile.wall?
-      return "A closed door blocks your path. You need to open it first." if tile.door? && !tile.door_open?
+      if tile.wall? || (tile.door? && !tile.door_open?)
+        available = available_directions
+        hint = available.any? ? " You can also go: #{available.join(', ')}." : ""
+        if tile.wall?
+          return "A solid wall blocks your path to the #{@direction}.#{hint}"
+        else
+          return "A closed door blocks your path. You need to open it first.#{hint}"
+        end
+      end
 
       result = nil
       ActiveRecord::Base.transaction do
@@ -59,6 +66,17 @@ module Games
     end
 
     private
+
+    def available_directions
+      DIRECTIONS.filter_map do |dir, (dx, dy)|
+        next if dir == @direction
+        t = @game.tiles.find_by(x: @hero.x + dx, y: @hero.y + dy)
+        next unless t
+        next if t.wall?
+        next if t.door? && !t.door_open?
+        dir
+      end
+    end
 
     def advance_turn
       @game.increment!(:turn_count)

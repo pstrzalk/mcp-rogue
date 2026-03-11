@@ -91,13 +91,18 @@ module Games
       strength_buff = @hero.strength_buff_turns > 0 ? 3 : 0
       accessory_atk = @hero.accessory&.effect_type == "atk_bonus" ? @hero.accessory.effect_value : 0
       damage = @hero.base_atk + weapon_bonus + strength_buff + accessory_atk - monster.defense
-      [ damage, 1 ].max
+      randomize([ damage, 1 ].max)
     end
 
     def calculate_monster_damage(monster)
       armor_bonus = @hero.armor&.effect_value || 0
       damage = monster.atk - @hero.base_defense - armor_bonus
-      [ damage, 1 ].max
+      randomize([ damage, 1 ].max)
+    end
+
+    def randomize(value)
+      variance = (value * 0.1).ceil
+      value + rand(-variance..variance)
     end
 
     def resolve_monster_death(monster)
