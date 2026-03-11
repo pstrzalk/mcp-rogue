@@ -3,7 +3,7 @@ module GamesHelper
     "Rat" => "🐀",
     "Skeleton" => "💀",
     "Goblin" => "👺",
-    "Dark Knight" => "🗡️",
+    "Dark Knight" => "🎠",
     "Fire Elemental" => "🔥",
     "Shadow Wraith" => "👻",
     "Dragon" => "🐉"
@@ -14,13 +14,19 @@ module GamesHelper
   end
 
   def item_emoji(item)
-    case item.item_type
-    when "weapon" then "⚔️"
-    when "armor" then "🛡️"
-    when "accessory" then "💍"
-    when "consumable" then "🧪"
-    when "key_item" then "🗝️"
-    else "📦"
+    case item.name
+    when "Greater Health Potion" then "💊"
+    when "Health Potion" then "🧪"
+    when "Strength Elixir" then "⚗️"
+    else
+      case item.item_type
+      when "weapon" then "⚔️"
+      when "armor" then "🦺"
+      when "accessory" then "💍"
+      when "consumable" then "🧪"
+      when "key_item" then "🗝️"
+      else "📦"
+      end
     end
   end
 
