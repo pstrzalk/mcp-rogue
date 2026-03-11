@@ -1,7 +1,11 @@
 <% if @game %>
   <%= turbo_stream_from @game %>
 
-  <div class="h-screen flex flex-col overflow-hidden" data-controller="keyboard">
+  <div class="h-screen flex flex-col overflow-hidden" data-controller="keyboard slides" data-action="keydown@window->slides#keydown" data-slides-total="<%= Dir.glob(Rails.root.join('public/slides/slide-*.webp')).size %>">
+    <!-- Slides overlay -->
+    <div data-slides-target="overlay" class="hidden fixed inset-0 z-50 bg-black flex items-center justify-center">
+      <img data-slides-target="image" src="" class="max-w-full max-h-full object-contain">
+    </div>
     <%= render "games/header", game: @game %>
 
     <!-- Game Board + Panels -->
