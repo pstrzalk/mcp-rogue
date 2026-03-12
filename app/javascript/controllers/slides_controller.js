@@ -33,6 +33,13 @@ export default class extends Controller {
     const src = `/slides/slide-${String(number).padStart(3, "0")}.webp`
     this.imageTarget.src = src
     this.overlayTarget.classList.remove("hidden")
+
+    if (number == 8) {
+      this.overlayTarget.classList.remove("bg-black")
+    } else {
+      this.overlayTarget.classList.add("bg-black")
+    }
+
   }
 
   hideSlides() {
