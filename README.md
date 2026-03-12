@@ -43,6 +43,29 @@ Open `http://localhost:3000`, click **Start Game**, then **Start Agent** to watc
 rails test
 ```
 
+## Disclaimer
+
+This is a pet project, 100% vibe-coded with [Claude Code](https://claude.ai/claude-code) for the purpose of a conference presentation. It does not reflect production-ready quality.
+
+## Switching LLM Providers
+
+Both OpenAI and Gemini models can be used as the AI agent. In `app/services/games/agent.rb`, adjust the `OpenAI::Client` initialization and the `MODEL` constant:
+
+**OpenAI:**
+```ruby
+MODEL = "gpt-4o-mini"
+openai = OpenAI::Client.new(access_token: ENV.fetch("OPENAI_API_KEY"))
+```
+
+**Gemini (via OpenAI-compatible API):**
+```ruby
+MODEL = "gemini-2.5-flash"
+openai = OpenAI::Client.new(
+  access_token: ENV.fetch("GEMINI_API_KEY"),
+  uri_base: "https://generativelanguage.googleapis.com/v1beta/openai/"
+)
+```
+
 ## License
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
