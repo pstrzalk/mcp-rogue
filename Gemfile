@@ -67,6 +67,6 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "mcp", "~> 0.7.1"
+gem "mcp", "~> 0.12.0"
 gem "ruby-mcp-client", "~> 1.0", require: "mcp_client"
 gem "ruby-openai", "~> 8.3"
